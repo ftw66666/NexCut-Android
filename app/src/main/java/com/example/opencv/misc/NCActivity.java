@@ -15,12 +15,13 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.opencv.BaseActivity;
+import com.example.opencv.LanguageManager;
 import com.example.opencv.MainActivity;
 import com.example.opencv.R;
 import com.example.opencv.device.DeviceInfoActivity;
@@ -35,7 +36,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 
-public class NCActivity extends AppCompatActivity {
+public class NCActivity extends BaseActivity {
 
     public Toolbar toolbar;
 
@@ -166,8 +167,9 @@ public class NCActivity extends AppCompatActivity {
 
             } catch (IOException e) {
                 e.printStackTrace();
-                runOnUiThread(() ->
-                        Toast.makeText(this, "导入失败: " + e.getMessage(), Toast.LENGTH_LONG).show()
+                runOnUiThread(() -> {
+                        Toast.makeText(this, R.string.Import_failed + e.getMessage(), Toast.LENGTH_LONG).show();
+                        }
                 );
             }
         }).start();
@@ -183,11 +185,11 @@ public class NCActivity extends AppCompatActivity {
                 outputStream.write(buffer, 0, bytesRead);
             }
 
-            Toast.makeText(this, "文件已复制到: " + destinationFile.getAbsolutePath(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.The_file_has_been_copied_to + destinationFile.getAbsolutePath(), Toast.LENGTH_LONG).show();
 
         } catch (IOException e) {
             e.printStackTrace();
-            Toast.makeText(this, "文件复制失败: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.File_copy_failed + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -200,15 +202,15 @@ public class NCActivity extends AppCompatActivity {
         return true;
     }
 
-    // 监听 Toolbar 按钮点击事件
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.User_image) {
-            Toast.makeText(this, "社区功能开发中", Toast.LENGTH_SHORT).show();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
-    }
+//    // 监听 Toolbar 按钮点击事件
+//    @Override
+//    public boolean onOptionsItemSelected(MenuItem item) {
+//        if (item.getItemId() == R.id.User_image) {
+//            Toast.makeText(this, getString(R.string.community_feature_in_progress), Toast.LENGTH_SHORT).show();
+//            return true;
+//        }
+//        return super.onOptionsItemSelected(item);
+//    }
 
 
     public void OnClickDeviceInfo(View view) {
@@ -230,32 +232,5 @@ public class NCActivity extends AppCompatActivity {
     public void OnClickSetPlanform(View view) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("输入参数");
-    }
-
-
-    public void mainPage(View view) {
-        Animation scaleIn = AnimationUtils.loadAnimation(this, R.anim.anim_scale_in);
-        view.startAnimation(scaleIn);
-
-        Intent intent = new Intent(this, MainActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        startActivity(intent);
-        finish();
-    }
-
-    public void editImage(View view) {
-        Animation scaleIn = AnimationUtils.loadAnimation(this, R.anim.anim_scale_in);
-        view.startAnimation(scaleIn);
-
-        Intent intent = new Intent(this, WebWhiteBoardActivity.class);
-        startActivity(intent);
-    }
-
-    public void onClickSetting(View view) {
-        Animation scaleIn = AnimationUtils.loadAnimation(this, R.anim.anim_scale_in);
-        view.startAnimation(scaleIn);
-
-        Intent intent = new Intent(this, SettingActivity.class);
-        startActivity(intent);
     }
 }

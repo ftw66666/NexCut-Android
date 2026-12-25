@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -9,13 +8,73 @@
     android:orientation="vertical"
     tools:context=".MainActivity">
 
+    <!-- 重构Toolbar：添加语言切换按钮到右上角 -->
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:background="@color/toolbar"
-        android:title="@string/app_name"
-        app:titleTextColor="@android:color/white" />
+        app:titleTextColor="@android:color/white">
+
+<!--        &lt;!&ndash; Toolbar标题（保留原有） &ndash;&gt;-->
+<!--        <TextView-->
+<!--            android:layout_width="wrap_content"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:text="@string/app_name"-->
+<!--            android:textColor="@android:color/white"-->
+<!--            android:textSize="18sp"-->
+<!--            android:layout_gravity="center_vertical" />-->
+
+        <ImageButton
+            android:id="@+id/buttonLanguage"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="15dp"
+            android:alpha="1.0"
+            android:background="@null"
+            android:elevation="2dp"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:onClick="onClickLanguageSetting"
+            android:scaleType="fitCenter"
+            android:scaleX="0.7"
+            android:scaleY="0.7"
+            android:src="@drawable/language_switch_1" />
+
+<!--        &lt;!&ndash; 语言切换按钮：图片样式（无文字） &ndash;&gt;-->
+<!--        <androidx.appcompat.widget.AppCompatButton-->
+<!--            android:id="@+id/buttonLanguage"-->
+<!--            android:layout_width="48dp"-->
+<!--            android:layout_height="48dp"-->
+<!--            android:layout_gravity="end|center_vertical"-->
+<!--            android:layout_marginEnd="15dp"-->
+<!--            android:background="@drawable/language_switch"-->
+<!--            android:backgroundTint="@android:color/transparent"-->
+<!--            android:foreground="?attr/selectableItemBackgroundBorderless"-->
+<!--            android:onClick="onClickLanguageSetting"-->
+<!--            android:stateListAnimator="@anim/anim_scale_in"-->
+<!--            android:text=""-->
+<!--            android:textSize="0sp" />-->
+
+        <!-- 语言切换按钮：Toolbar右上角 -->
+<!--        <androidx.appcompat.widget.AppCompatButton-->
+<!--            android:id="@+id/buttonLanguage"-->
+<!--            android:layout_width="wrap_content"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:layout_gravity="end|center_vertical"-->
+<!--            android:layout_marginEnd="15dp"-->
+<!--            android:background="@drawable/btn1"-->
+<!--            android:backgroundTint="@android:color/transparent"-->
+<!--            android:minWidth="80dp"-->
+<!--            android:minHeight="40dp"-->
+<!--            android:onClick="onClickLanguageSetting"-->
+<!--            android:stateListAnimator="@anim/anim_scale_in"-->
+<!--            android:text="@string/language"-->
+<!--            android:textColorLink="@color/DI_False"-->
+<!--            android:textSize="12sp"-->
+<!--            android:textColor="@android:color/white"/>-->
+
+    </androidx.appcompat.widget.Toolbar>
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -44,11 +103,11 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center|center_vertical"
                     android:adjustViewBounds="true"
-                    android:contentDescription="@string/company_name"
-                    android:scaleType="fitCenter"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:clickable="false"
-                    android:src="@drawable/banner" />
+                    android:contentDescription="@string/company_name"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/new_banner" />
 
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/button0"
@@ -61,20 +120,19 @@
                     android:backgroundTint="@android:color/transparent"
                     android:backgroundTintMode="screen"
                     android:minHeight="180dp"
-                    android:textSize="20sp"
-                    android:text="NextCut-X1\n未连接"
-                    android:textColorLink="@color/light_black"
-                    android:drawableRight="@drawable/right_arrow_icon_s"
-                    android:drawablePadding="-200dp"
-                    android:stateListAnimator="@anim/anim_scale_in"
                     android:onClick="onClickDevice"
-                    />
+                    android:paddingEnd="-180dp"
+                    android:stateListAnimator="@anim/anim_scale_in"
+                    android:text="NexCut-X1\n未连接"
+                    android:textAlignment="gravity"
+                    android:textAllCaps="false"
+                    android:textColorLink="@color/light_black"
+                    android:textSize="16sp" />
 
                 <androidx.gridlayout.widget.GridLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:padding="0dp"
-
                     app:alignmentMode="alignMargins"
                     app:columnCount="2"
                     app:rowCount="2">
@@ -91,18 +149,18 @@
                         <androidx.appcompat.widget.AppCompatButton
                             android:id="@+id/button1"
                             android:layout_width="match_parent"
-                            android:layout_height="100dp"
+                            android:layout_height="wrap_content"
                             android:layout_gravity="center"
                             android:layout_margin="5dp"
                             android:background="@drawable/btn1"
                             android:gravity="center"
-                            android:minHeight="80dp"
+                            android:minHeight="100dp"
                             android:onClick="captureImage"
                             android:stateListAnimator="@anim/anim_scale_in"
                             android:text="@string/CAMERA"
-                            android:textAlignment="center"
+                            android:textAllCaps="false"
                             android:textColorLink="@color/light_black"
-                            android:textSize="24dp" />
+                            android:textSize="16dp" />
 
                         <TextView
                             android:id="@+id/text1"
@@ -125,17 +183,18 @@
                         <androidx.appcompat.widget.AppCompatButton
                             android:id="@+id/button2"
                             android:layout_width="match_parent"
-                            android:minHeight="100dp"
                             android:layout_height="wrap_content"
-                            android:layout_gravity="center|center_vertical"
+                            android:layout_gravity="center"
                             android:layout_margin="5dp"
                             android:background="@drawable/btn1"
                             android:gravity="center"
+                            android:minHeight="100dp"
                             android:onClick="selectImage"
                             android:stateListAnimator="@anim/anim_scale_in"
-                            android:textSize="24dp"
                             android:text="@string/GALLERY"
-                            android:textColorLink="@color/light_black"/>
+                            android:textAllCaps="false"
+                            android:textColorLink="@color/light_black"
+                            android:textSize="16dp" />
 
                         <TextView
                             android:id="@+id/text2"
@@ -159,23 +218,24 @@
                             android:id="@+id/button3"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:minHeight="100dp"
                             android:layout_gravity="center"
                             android:layout_margin="5dp"
                             android:background="@drawable/btn1"
                             android:gravity="center"
+                            android:minHeight="100dp"
                             android:onClick="readGCode"
                             android:stateListAnimator="@anim/anim_scale_in"
-                            android:textSize="24dp"
-                            android:text="@string/Prefab"
-                            android:textColorLink="@color/light_black"/>
+                            android:text="@string/file"
+                            android:textAllCaps="false"
+                            android:textColorLink="@color/light_black"
+                            android:textSize="16dp" />
 
                         <TextView
                             android:id="@+id/text3"
                             android:layout_width="match_parent"
                             android:layout_height="0dp"
                             android:gravity="center"
-                            android:text="@string/Prefab"
+                            android:text="@string/file"
                             android:textColor="#03A9F4" />
                     </LinearLayout>
 
@@ -200,9 +260,10 @@
                             android:minHeight="100dp"
                             android:onClick="appAbout"
                             android:stateListAnimator="@anim/anim_scale_in"
-                            android:text="@string/File"
+                            android:text="@string/about"
+                            android:textAllCaps="false"
                             android:textColorLink="@color/light_black"
-                            android:textSize="24dp" />
+                            android:textSize="16dp" />
 
                         <TextView
                             android:id="@+id/text4"
@@ -213,8 +274,10 @@
                             android:textColor="#03A9F4" />
                     </LinearLayout>
 
-
                 </androidx.gridlayout.widget.GridLayout>
+
+                <!-- 移除原位置的buttonLanguage -->
+
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -225,7 +288,7 @@
                         android:id="@+id/title2"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="精选图库"
+                        android:text="@string/featured_gallery"
                         android:textColor="@color/light_black"
                         android:textSize="20sp"
                         android:layout_marginStart="8dp"
@@ -240,7 +303,7 @@
                         android:id="@+id/button5"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="查看更多 >"
+                        android:text="@string/view_more"
                         android:textColor="@color/gray"
                         android:textSize="14sp"
                         android:onClick="onClickOpenBrowser"
@@ -288,7 +351,6 @@
                 android:adjustViewBounds="true"
                 android:src="@drawable/home_icon"
                 android:background="@null"
-
                 android:scaleType="fitCenter" />
 
             <ImageButton

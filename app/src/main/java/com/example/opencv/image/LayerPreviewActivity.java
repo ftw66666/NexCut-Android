@@ -11,10 +11,10 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.opencv.BaseActivity;
 import com.example.opencv.Constant;
 import com.example.opencv.R;
 import com.example.opencv.image.GCode;
@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class LayerPreviewActivity extends AppCompatActivity {
+public class LayerPreviewActivity extends BaseActivity {
     public static class LayerParam {
         public String filePath;
         public String printingMethod;

@@ -10,6 +10,7 @@ import android.util.Log;
 import android.widget.Switch;
 import android.widget.Toast;
 
+import com.example.opencv.R;
 import com.example.opencv.Utils.ProgressBar2Utils;
 import com.example.opencv.Utils.ProgressBarUtils;
 
@@ -31,7 +32,7 @@ public class Control {
             handler.post(new Runnable() {
                 @Override
                 public void run() {
-                    Toast.makeText(context, "未连接", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(context, R.string.device_status_disconnected, Toast.LENGTH_SHORT).show();
                 }
             });
             return false;
@@ -49,13 +50,13 @@ public class Control {
                         @Override
                         public void run() {
                             new AlertDialog.Builder(context)
-                                    .setMessage("已有用户登录，是否强制退出所有用户登录?")
-                                    .setPositiveButton("确定", new DialogInterface.OnClickListener() {
+                                    .setMessage(R.string.user_problem)
+                                    .setPositiveButton(R.string.confirm, new DialogInterface.OnClickListener() {
                                         @Override
                                         public void onClick(DialogInterface dialog, int which) {
                                             Logout(context, true);
                                         }
-                                    }).setNegativeButton("取消", new DialogInterface.OnClickListener() {
+                                    }).setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {
                                         @Override
                                         public void onClick(DialogInterface dialog, int which) {
                                             dialog.dismiss();
@@ -70,7 +71,7 @@ public class Control {
                     handler.post(new Runnable() {
                         @Override
                         public void run() {
-                            Toast.makeText(context, "登录成功", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(context, R.string.Login_Successful, Toast.LENGTH_SHORT).show();
                         }
                     });
                 }
@@ -78,7 +79,7 @@ public class Control {
                 handler.post(new Runnable() {
                     @Override
                     public void run() {
-                        Toast.makeText(context, "登录失败", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(context, R.string.Login_failed, Toast.LENGTH_SHORT).show();
 
                     }
                 });
@@ -87,7 +88,7 @@ public class Control {
             handler.post(new Runnable() {
                 @Override
                 public void run() {
-                    Toast.makeText(context, "登录失败", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(context, R.string.Login_failed, Toast.LENGTH_SHORT).show();
                 }
             });
         }
@@ -106,18 +107,18 @@ public class Control {
                     Response response = apiClient.logout(force);
                     if (response.isSuccessful()) {
                         apiClient.isConnected.set(false);
-                        Log.d("ExitMonitor", "注销成功");
+                        Log.d("ExitMonitor", "注销成功(Cancellation Successful)");
                         handler.post(new Runnable() {
                             @Override
                             public void run() {
-                                Toast.makeText(context, "注销成功", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(context, R.string.Logout_successful, Toast.LENGTH_SHORT).show();
                             }
                         });
                     } else {
                         handler.post(new Runnable() {
                             @Override
                             public void run() {
-                                Toast.makeText(context, "注销失败", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(context, R.string.Logout_fail, Toast.LENGTH_SHORT).show();
                             }
                         });
                     }
@@ -125,7 +126,7 @@ public class Control {
                     handler.post(new Runnable() {
                         @Override
                         public void run() {
-                            Toast.makeText(context, "注销失败", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(context, R.string.Logout_fail, Toast.LENGTH_SHORT).show();
                         }
                     });
                 }
@@ -241,7 +242,7 @@ public class Control {
                                             progressBarUtils.dismissDialog();
                                         }
                                     });
-                                    Toast.makeText(context, "上传失败", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(context, R.string.Upload_failed, Toast.LENGTH_SHORT).show();
                                 }
                             });
                         } else {
@@ -250,14 +251,14 @@ public class Control {
                                 public void run() {
                                     progressBarUtils.dismissDialog();
                                     AlertDialog.Builder builder = new AlertDialog.Builder(context);
-                                    builder.setMessage("是否加载" + selectedFile.getName() + "?");
-                                    builder.setPositiveButton("确定", new DialogInterface.OnClickListener() {
+                                    builder.setMessage(R.string.Load_or_not + selectedFile.getName() + "?");
+                                    builder.setPositiveButton(R.string.confirm, new DialogInterface.OnClickListener() {
                                         @Override
                                         public void onClick(DialogInterface dialog, int which) {
                                             LoadFile(selectedFile.getName(), context);
                                         }
                                     });
-                                    builder.setNegativeButton("取消", new DialogInterface.OnClickListener() {
+                                    builder.setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {
                                         @Override
                                         public void onClick(DialogInterface dialog, int which) {
                                             dialog.dismiss();
@@ -273,7 +274,7 @@ public class Control {
                             @Override
                             public void run() {
                                 progressBarUtils.dismissDialog();
-                                Toast.makeText(context, "上传失败", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(context, R.string.Upload_failed, Toast.LENGTH_SHORT).show();
                             }
                         });
                     }
@@ -294,7 +295,7 @@ public class Control {
                         handler.post(new Runnable() {
                             @Override
                             public void run() {
-                                Toast.makeText(context, "连接已断开", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(context, R.string.Connection_lost, Toast.LENGTH_SHORT).show();
                             }
                         });
                         apiClient.isConnected.set(false);
@@ -307,7 +308,7 @@ public class Control {
                     handler.post(new Runnable() {
                         @Override
                         public void run() {
-                            Toast.makeText(context, "连接已断开", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(context, R.string.Connection_lost, Toast.LENGTH_SHORT).show();
                         }
                     });
                     apiClient.isConnected.set(false);
@@ -317,7 +318,7 @@ public class Control {
                 handler.post(new Runnable() {
                     @Override
                     public void run() {
-                        Toast.makeText(context, "连接已断开", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(context, R.string.Connection_lost, Toast.LENGTH_SHORT).show();
                     }
                 });
                 apiClient.isConnected.set(false);
@@ -340,7 +341,7 @@ public class Control {
                                 handler.post(new Runnable() {
                                     @Override
                                     public void run() {
-                                        Toast.makeText(context, "移动失败." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(context, R.string.Move_failed+"."+ genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
                                     }
                                 });
                             }
@@ -348,7 +349,7 @@ public class Control {
                             handler.post(new Runnable() {
                                 @Override
                                 public void run() {
-                                    Toast.makeText(context, "移动失败", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(context, R.string.Move_failed, Toast.LENGTH_SHORT).show();
                                 }
                             });
                         }
@@ -356,7 +357,7 @@ public class Control {
                         handler.post(new Runnable() {
                             @Override
                             public void run() {
-                                Toast.makeText(context, "移动失败", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(context, R.string.Move_failed, Toast.LENGTH_SHORT).show();
                             }
                         });
                     }
@@ -379,7 +380,7 @@ public class Control {
                                 handler.post(new Runnable() {
                                     @Override
                                     public void run() {
-                                        Toast.makeText(context, "回原失败." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(context, R.string.Return_failed +"."+ genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
                                     }
                                 });
                             }
@@ -387,7 +388,7 @@ public class Control {
                             handler.post(new Runnable() {
                                 @Override
                                 public void run() {
-                                    Toast.makeText(context, "回原失败", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(context, R.string.Return_failed, Toast.LENGTH_SHORT).show();
                                 }
                             });
                         }
@@ -395,7 +396,7 @@ public class Control {
                         handler.post(new Runnable() {
                             @Override
                             public void run() {
-                                Toast.makeText(context, "回原失败", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(context, R.string.Return_failed, Toast.LENGTH_SHORT).show();
                             }
                         });
                     }
@@ -418,7 +419,7 @@ public class Control {
                                 handler.post(new Runnable() {
                                     @Override
                                     public void run() {
-                                        Toast.makeText(context, "回零失败." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(context, R.string.Homing_failed+"." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
                                     }
                                 });
                             }
@@ -426,7 +427,7 @@ public class Control {
                             handler.post(new Runnable() {
                                 @Override
                                 public void run() {
-                                    Toast.makeText(context, "回零失败", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(context, R.string.Homing_failed, Toast.LENGTH_SHORT).show();
                                 }
                             });
                         }
@@ -434,7 +435,7 @@ public class Control {
                         handler.post(new Runnable() {
                             @Override
                             public void run() {
-                                Toast.makeText(context, "回零失败", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(context, R.string.Homing_failed, Toast.LENGTH_SHORT).show();
                             }
                         });
                     }
@@ -457,7 +458,7 @@ public class Control {
                                 handler.post(new Runnable() {
                                     @Override
                                     public void run() {
-                                        Toast.makeText(context, "走边框失败." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(context, R.string.Failed_to_walk_along_the_edge+"." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
                                     }
                                 });
                             }
@@ -465,7 +466,7 @@ public class Control {
                             handler.post(new Runnable() {
                                 @Override
                                 public void run() {
-                                    Toast.makeText(context, "走边框失败", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(context, R.string.Failed_to_walk_along_the_edge, Toast.LENGTH_SHORT).show();
                                 }
                             });
                         }
@@ -473,7 +474,7 @@ public class Control {
                         handler.post(new Runnable() {
                             @Override
                             public void run() {
-                                Toast.makeText(context, "走边框失败", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(context, R.string.Failed_to_walk_along_the_edge, Toast.LENGTH_SHORT).show();
                             }
                         });
                     }
@@ -496,7 +497,7 @@ public class Control {
                                 handler.post(new Runnable() {
                                     @Override
                                     public void run() {
-                                        Toast.makeText(context, "单轴停止失败." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(context, R.string.Singleaxis_stop_faile+"."+ genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
                                     }
                                 });
                             }
@@ -504,7 +505,7 @@ public class Control {
                             handler.post(new Runnable() {
                                 @Override
                                 public void run() {
-                                    Toast.makeText(context, "单轴停止失败", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(context, R.string.Singleaxis_stop_faile, Toast.LENGTH_SHORT).show();
                                 }
                             });
                         }
@@ -512,7 +513,7 @@ public class Control {
                         handler.post(new Runnable() {
                             @Override
                             public void run() {
-                                Toast.makeText(context, "单轴停止失败", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(context, R.string.Singleaxis_stop_faile, Toast.LENGTH_SHORT).show();
                             }
                         });
                     }
@@ -534,7 +535,7 @@ public class Control {
                     handler.post(new Runnable() {
                         @Override
                         public void run() {
-                            Toast.makeText(context, "获取失败", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(context, R.string.Failed_to_retrieve, Toast.LENGTH_SHORT).show();
                         }
                     });
                 }
@@ -542,7 +543,7 @@ public class Control {
                 handler.post(new Runnable() {
                     @Override
                     public void run() {
-                        Toast.makeText(context, "获取失败", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(context, R.string.Failed_to_retrieve, Toast.LENGTH_SHORT).show();
                     }
                 });
             }
@@ -561,7 +562,7 @@ public class Control {
                     handler.post(new Runnable() {
                         @Override
                         public void run() {
-                            Toast.makeText(context, "获取文件失败", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(context, R.string.Failed_to_get_the_file, Toast.LENGTH_SHORT).show();
                         }
                     });
                     return;
@@ -577,7 +578,7 @@ public class Control {
                     handler.post(new Runnable() {
                         @Override
                         public void run() {
-                            Toast.makeText(context, "本地没有文件", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(context, R.string.No_local_files, Toast.LENGTH_SHORT).show();
                         }
                     });
 
@@ -586,13 +587,13 @@ public class Control {
                         @Override
                         public void run() {
                             AlertDialog.Builder builder = new AlertDialog.Builder(context);
-                            builder.setTitle("本地文件列表");
+                            builder.setTitle(R.string.Local_File_List);
                             builder.setItems(files.toArray(new String[0]), (dialog, which) -> {
                                 String File = files.get(which);
                                 // 创建第二个AlertDialog
                                 AlertDialog.Builder secondDialogBuilder = new AlertDialog.Builder(context);
-                                secondDialogBuilder.setMessage("是否选择加载: " + File);
-                                secondDialogBuilder.setPositiveButton("确定", new DialogInterface.OnClickListener() {
+                                secondDialogBuilder.setMessage(R.string.Load + File);
+                                secondDialogBuilder.setPositiveButton(R.string.confirm, new DialogInterface.OnClickListener() {
                                     @Override
                                     public void onClick(DialogInterface dialog, int which) {
                                         new Thread(new Runnable() {
@@ -607,7 +608,7 @@ public class Control {
                                                                 handler.post(new Runnable() {
                                                                     @Override
                                                                     public void run() {
-                                                                        Toast.makeText(context, "加载失败." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
+                                                                        Toast.makeText(context, R.string.Loading_failed+"." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
                                                                     }
                                                                 });
                                                             }
@@ -615,7 +616,7 @@ public class Control {
                                                             handler.post(new Runnable() {
                                                                 @Override
                                                                 public void run() {
-                                                                    Toast.makeText(context, "加载失败", Toast.LENGTH_SHORT).show();
+                                                                    Toast.makeText(context, R.string.Loading_failed, Toast.LENGTH_SHORT).show();
                                                                 }
                                                             });
                                                         }
@@ -624,7 +625,7 @@ public class Control {
                                                         handler.post(new Runnable() {
                                                             @Override
                                                             public void run() {
-                                                                Toast.makeText(context, "加载失败", Toast.LENGTH_SHORT).show();
+                                                                Toast.makeText(context, R.string.Loading_failed, Toast.LENGTH_SHORT).show();
                                                             }
                                                         });
                                                     }
@@ -633,7 +634,7 @@ public class Control {
                                         }).start();
                                     }
                                 });
-                                secondDialogBuilder.setNegativeButton("取消", new DialogInterface.OnClickListener() {
+                                secondDialogBuilder.setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {
                                     @Override
                                     public void onClick(DialogInterface dialog, int which) {
                                         dialog.dismiss();
@@ -642,7 +643,7 @@ public class Control {
                                 // 显示第二个对话框
                                 secondDialogBuilder.show();
                             });
-                            builder.setNegativeButton("取消", new DialogInterface.OnClickListener() {
+                            builder.setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {
                                 @Override
                                 public void onClick(DialogInterface dialog, int which) {
                                     dialog.dismiss();
@@ -670,7 +671,7 @@ public class Control {
                                 handler.post(new Runnable() {
                                     @Override
                                     public void run() {
-                                        Toast.makeText(context, "加载失败." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(context, R.string.Loading_failed+"." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
                                     }
                                 });
                             }
@@ -678,7 +679,7 @@ public class Control {
                             handler.post(new Runnable() {
                                 @Override
                                 public void run() {
-                                    Toast.makeText(context, "加载失败", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(context, R.string.Loading_failed, Toast.LENGTH_SHORT).show();
                                 }
                             });
                         }
@@ -686,7 +687,7 @@ public class Control {
                         handler.post(new Runnable() {
                             @Override
                             public void run() {
-                                Toast.makeText(context, "加载失败", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(context, R.string.Loading_failed, Toast.LENGTH_SHORT).show();
                             }
                         });
                     }
@@ -709,7 +710,7 @@ public class Control {
                                 handler.post(new Runnable() {
                                     @Override
                                     public void run() {
-                                        Toast.makeText(context, "启动失败." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(context, R.string.Startup_failed+"." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
                                     }
                                 });
                             }
@@ -717,7 +718,7 @@ public class Control {
                             handler.post(new Runnable() {
                                 @Override
                                 public void run() {
-                                    Toast.makeText(context, "启动失败", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(context, R.string.Startup_failed, Toast.LENGTH_SHORT).show();
                                 }
                             });
                         }
@@ -725,7 +726,7 @@ public class Control {
                         handler.post(new Runnable() {
                             @Override
                             public void run() {
-                                Toast.makeText(context, "启动失败", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(context, R.string.Startup_failed, Toast.LENGTH_SHORT).show();
                             }
                         });
                     }
@@ -748,7 +749,7 @@ public class Control {
                                 handler.post(new Runnable() {
                                     @Override
                                     public void run() {
-                                        Toast.makeText(context, "停止失败." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(context, R.string.Stop_failure+"." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
                                     }
                                 });
                             }
@@ -756,7 +757,7 @@ public class Control {
                             handler.post(new Runnable() {
                                 @Override
                                 public void run() {
-                                    Toast.makeText(context, "停止失败", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(context, R.string.Stop_failure, Toast.LENGTH_SHORT).show();
                                 }
                             });
                         }
@@ -764,7 +765,7 @@ public class Control {
                         handler.post(new Runnable() {
                             @Override
                             public void run() {
-                                Toast.makeText(context, "停止失败", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(context, R.string.Stop_failure, Toast.LENGTH_SHORT).show();
                             }
                         });
                     }
@@ -787,7 +788,7 @@ public class Control {
                                 handler.post(new Runnable() {
                                     @Override
                                     public void run() {
-                                        Toast.makeText(context, "暂停失败." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(context, R.string.Stop_failure+"." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
                                     }
                                 });
                             }
@@ -795,7 +796,7 @@ public class Control {
                             handler.post(new Runnable() {
                                 @Override
                                 public void run() {
-                                    Toast.makeText(context, "暂停失败", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(context, R.string.Stop_failure, Toast.LENGTH_SHORT).show();
                                 }
                             });
                         }
@@ -803,7 +804,7 @@ public class Control {
                         handler.post(new Runnable() {
                             @Override
                             public void run() {
-                                Toast.makeText(context, "暂停失败", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(context, R.string.Stop_failure, Toast.LENGTH_SHORT).show();
                             }
                         });
                     }
@@ -824,7 +825,7 @@ public class Control {
                     handler.post(new Runnable() {
                         @Override
                         public void run() {
-                            Toast.makeText(context, "获取失败", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(context, R.string.Failed_to_retrieve, Toast.LENGTH_SHORT).show();
                         }
                     });
                 }
@@ -832,7 +833,7 @@ public class Control {
                 handler.post(new Runnable() {
                     @Override
                     public void run() {
-                        Toast.makeText(context, "获取失败", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(context, R.string.Failed_to_retrieve, Toast.LENGTH_SHORT).show();
                     }
                 });
             }
@@ -854,7 +855,7 @@ public class Control {
                                 handler.post(new Runnable() {
                                     @Override
                                     public void run() {
-                                        Toast.makeText(context, "清除失败." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(context, R.string.Clear_failed+"." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
                                     }
                                 });
                             }
@@ -862,7 +863,7 @@ public class Control {
                             handler.post(new Runnable() {
                                 @Override
                                 public void run() {
-                                    Toast.makeText(context, "清除失败", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(context, R.string.Clear_failed, Toast.LENGTH_SHORT).show();
                                 }
                             });
                         }
@@ -870,7 +871,7 @@ public class Control {
                         handler.post(new Runnable() {
                             @Override
                             public void run() {
-                                Toast.makeText(context, "清除失败", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(context, R.string.Clear_failed, Toast.LENGTH_SHORT).show();
                             }
                         });
                     }
@@ -893,7 +894,7 @@ public class Control {
                                 handler.post(new Runnable() {
                                     @Override
                                     public void run() {
-                                        Toast.makeText(context, "设置DA失败." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(context, R.string.Failed_to_set_DA+"."+ genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
                                     }
                                 });
                             }
@@ -901,7 +902,7 @@ public class Control {
                             handler.post(new Runnable() {
                                 @Override
                                 public void run() {
-                                    Toast.makeText(context, "设置DA失败", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(context, R.string.Failed_to_set_DA, Toast.LENGTH_SHORT).show();
                                 }
                             });
                         }
@@ -909,7 +910,7 @@ public class Control {
                         handler.post(new Runnable() {
                             @Override
                             public void run() {
-                                Toast.makeText(context, "设置DA失败", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(context, R.string.Failed_to_set_DA, Toast.LENGTH_SHORT).show();
                             }
                         });
                     }
@@ -932,7 +933,7 @@ public class Control {
                                 handler.post(new Runnable() {
                                     @Override
                                     public void run() {
-                                        Toast.makeText(context, "设置DO失败." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(context, R.string.Failed_to_set_DO+"." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
                                     }
                                 });
                                 switch1.setChecked(!value);
@@ -941,7 +942,7 @@ public class Control {
                             handler.post(new Runnable() {
                                 @Override
                                 public void run() {
-                                    Toast.makeText(context, "设置DO失败", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(context, R.string.Failed_to_set_DO, Toast.LENGTH_SHORT).show();
                                 }
                             });
                             switch1.setChecked(!value);
@@ -950,7 +951,7 @@ public class Control {
                         handler.post(new Runnable() {
                             @Override
                             public void run() {
-                                Toast.makeText(context, "设置DO失败", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(context, R.string.Failed_to_set_DO, Toast.LENGTH_SHORT).show();
                             }
                         });
                         switch1.setChecked(!value);
@@ -975,7 +976,7 @@ public class Control {
                                 handler.post(new Runnable() {
                                     @Override
                                     public void run() {
-                                        Toast.makeText(context, "FTC标定失败." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(context, R.string.FTC_calibration_failed+"." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
                                     }
                                 });
                             }
@@ -983,7 +984,7 @@ public class Control {
                             handler.post(new Runnable() {
                                 @Override
                                 public void run() {
-                                    Toast.makeText(context, "FTC标定失败", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(context, R.string.FTC_calibration_failed, Toast.LENGTH_SHORT).show();
                                 }
                             });
                         }
@@ -991,7 +992,7 @@ public class Control {
                         handler.post(new Runnable() {
                             @Override
                             public void run() {
-                                Toast.makeText(context, "FTC标定失败", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(context, R.string.FTC_calibration_failed, Toast.LENGTH_SHORT).show();
                             }
                         });
                     }
@@ -1014,7 +1015,7 @@ public class Control {
                                 handler.post(new Runnable() {
                                     @Override
                                     public void run() {
-                                        Toast.makeText(context, "FTC跟随失败." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(context, R.string.FTC_follow_failure+"." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
                                     }
                                 });
                             }
@@ -1022,7 +1023,7 @@ public class Control {
                             handler.post(new Runnable() {
                                 @Override
                                 public void run() {
-                                    Toast.makeText(context, "FTC跟随失败", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(context, R.string.FTC_follow_failure, Toast.LENGTH_SHORT).show();
                                 }
                             });
                         }
@@ -1030,7 +1031,7 @@ public class Control {
                         handler.post(new Runnable() {
                             @Override
                             public void run() {
-                                Toast.makeText(context, "FTC跟随失败", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(context, R.string.FTC_follow_failure, Toast.LENGTH_SHORT).show();
                             }
                         });
                     }
@@ -1053,7 +1054,7 @@ public class Control {
                                 handler.post(new Runnable() {
                                     @Override
                                     public void run() {
-                                        Toast.makeText(context, "FTC停止失败." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(context, R.string.FTC_failure_to_stop+"." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
                                     }
                                 });
                             }
@@ -1061,7 +1062,7 @@ public class Control {
                             handler.post(new Runnable() {
                                 @Override
                                 public void run() {
-                                    Toast.makeText(context, "FTC停止失败", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(context, R.string.FTC_failure_to_stop, Toast.LENGTH_SHORT).show();
                                 }
                             });
                         }
@@ -1069,7 +1070,7 @@ public class Control {
                         handler.post(new Runnable() {
                             @Override
                             public void run() {
-                                Toast.makeText(context, "FTC停止失败", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(context, R.string.FTC_failure_to_stop, Toast.LENGTH_SHORT).show();
                             }
                         });
                     }
@@ -1092,7 +1093,7 @@ public class Control {
                                 handler.post(new Runnable() {
                                     @Override
                                     public void run() {
-                                        Toast.makeText(context, "FTC移动失败." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(context, R.string.FTC_move_failure+"." + genericResponse.getMessage(), Toast.LENGTH_SHORT).show();
                                     }
                                 });
                             }
@@ -1100,7 +1101,7 @@ public class Control {
                             handler.post(new Runnable() {
                                 @Override
                                 public void run() {
-                                    Toast.makeText(context, "FTC移动失败", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(context, R.string.FTC_move_failure, Toast.LENGTH_SHORT).show();
                                 }
                             });
                         }
@@ -1108,7 +1109,7 @@ public class Control {
                         handler.post(new Runnable() {
                             @Override
                             public void run() {
-                                Toast.makeText(context, "FTC移动失败", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(context, R.string.FTC_move_failure, Toast.LENGTH_SHORT).show();
                             }
                         });
                     }

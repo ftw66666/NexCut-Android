@@ -22,13 +22,13 @@ import android.widget.Switch;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.opencv.BaseActivity;
 import com.example.opencv.MainActivity;
 import com.example.opencv.R;
 import com.example.opencv.http.ApiClient;
@@ -41,7 +41,7 @@ import com.example.opencv.whiteboard.SettingActivity;
 import java.util.ArrayList;
 import java.util.List;
 
-public class device_Control extends AppCompatActivity {
+public class device_Control extends BaseActivity {
 
     public static final int AXIS_Y = 0;
     public static final int AXIS_X = 1;
@@ -257,15 +257,15 @@ public class device_Control extends AppCompatActivity {
         return true;
     }
 
-    // 监听 Toolbar 按钮点击事件
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.User_image) {
-            Toast.makeText(this, "社区功能开发中", Toast.LENGTH_SHORT).show();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
-    }
+//    // 监听 Toolbar 按钮点击事件
+//    @Override
+//    public boolean onOptionsItemSelected(MenuItem item) {
+//        if (item.getItemId() == R.id.User_image) {
+//            Toast.makeText(this, getString(R.string.community_feature_in_progress), Toast.LENGTH_SHORT).show();
+//            return true;
+//        }
+//        return super.onOptionsItemSelected(item);
+//    }
 
     private void configureNumberPicker(NumberPicker picker, final int daNumber) {
         picker.setMinValue(50);
@@ -441,26 +441,11 @@ public class device_Control extends AppCompatActivity {
     }
 
     public void editImage(View view) {
-        Animation scaleIn = AnimationUtils.loadAnimation(this, R.anim.anim_scale_in);
-        view.startAnimation(scaleIn);
-
-        Intent intent = new Intent(this, WebWhiteBoardActivity.class);
-        startActivity(intent);
+        super.editImage(view);
     }
 
     public void OnClickDeviceControl(View view) {
-        Animation scaleIn = AnimationUtils.loadAnimation(this, R.anim.anim_scale_in);
-        view.startAnimation(scaleIn);
-        Intent intent = new Intent(device_Control.this, DeviceActivity.class);
-        startActivity(intent);
-    }
-
-    public void onClickSetting(View view) {
-        Animation scaleIn = AnimationUtils.loadAnimation(this, R.anim.anim_scale_in);
-        view.startAnimation(scaleIn);
-
-        Intent intent = new Intent(this, SettingActivity.class);
-        startActivity(intent);
+        navigateTo(view, DeviceActivity.class);
     }
 
 }

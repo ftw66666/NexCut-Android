@@ -13,7 +13,6 @@ import android.view.animation.AnimationUtils;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -22,6 +21,7 @@ import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.opencv.BaseActivity;
 import com.example.opencv.Constant;
 import com.example.opencv.MainActivity;
 import com.example.opencv.R;
@@ -35,7 +35,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public class DeviceInfoActivity extends AppCompatActivity {
+public class DeviceInfoActivity extends BaseActivity {
 
     ModbusTCPClient mtcp = ModbusTCPClient.getInstance();
     ApiClient apiClient = ApiClient.getInstance();
@@ -92,15 +92,15 @@ public class DeviceInfoActivity extends AppCompatActivity {
         return true;
     }
 
-    // 监听 Toolbar 按钮点击事件
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.User_image) {
-            Toast.makeText(this, "社区功能开发中", Toast.LENGTH_SHORT).show();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
-    }
+//    // 监听 Toolbar 按钮点击事件
+//    @Override
+//    public boolean onOptionsItemSelected(MenuItem item) {
+//        if (item.getItemId() == R.id.User_image) {
+//            Toast.makeText(this, getString(R.string.community_feature_in_progress), Toast.LENGTH_SHORT).show();
+//            return true;
+//        }
+//        return super.onOptionsItemSelected(item);
+//    }
 
     private void startUpdating() {
         readThread = new Thread(new Runnable() {
@@ -275,10 +275,10 @@ public class DeviceInfoActivity extends AppCompatActivity {
 
     public List<DeviceDataItem> praseData() {
         List<DeviceDataItem> dataItems = new ArrayList<>();
-        dataItems.add(new DeviceDataItem("FTC状态", apiClient.machineInfo.getFtc().isEnable() ? "使能" : "失能"));
+        dataItems.add(new DeviceDataItem(getString(R.string.FTC_Status), apiClient.machineInfo.getFtc().isEnable() ? getString(R.string.Enable) : getString(R.string.Disabled)));
         MachineInfo.MachineStatus machineStatus = apiClient.machineInfo.getMc();
-        dataItems.add(new DeviceDataItem("连接状态", machineStatus.isConnect() ? "已连接" : "未连接"));
-        dataItems.add(new DeviceDataItem("坐标", Arrays.toString(machineStatus.getCoordinate())));
+        dataItems.add(new DeviceDataItem(getString(R.string.Connection_Status), machineStatus.isConnect() ? getString(R.string.Connected) : getString(R.string.device_status_disconnected)));
+        dataItems.add(new DeviceDataItem(getString(R.string.Coordinates), Arrays.toString(machineStatus.getCoordinate())));
         dataItems.add(new DeviceDataItem("DA", Arrays.toString(machineStatus.getDa())));
         int DIState = 0;
         boolean[] di = machineStatus.getDi();
@@ -299,11 +299,11 @@ public class DeviceInfoActivity extends AppCompatActivity {
         dataItems.add(new DeviceDataItem("PWM", Integer.toUnsignedString(machineStatus.getPwm())));
         dataItems.add(new DeviceDataItem("Limit", Arrays.toString(machineStatus.getLimit())));
         MachineInfo.MachineStatus.ProcessStatus processStatus = machineStatus.getProcess();
-        dataItems.add(new DeviceDataItem("文件", processStatus.getFile()));
-        dataItems.add(new DeviceDataItem("进度", processStatus.getSchedule() + "%"));
+        dataItems.add(new DeviceDataItem(getString(R.string.File), processStatus.getFile()));
+        dataItems.add(new DeviceDataItem(getString(R.string.Progress), processStatus.getSchedule() + "%"));
         dataItems.add(new DeviceDataItem("Run", Integer.toUnsignedString(machineStatus.getRun())));
         dataItems.add(new DeviceDataItem("version", Integer.toUnsignedString(machineStatus.getVersions())));
-        dataItems.add(new DeviceDataItem("warning", machineStatus.isWarning() ? "有警告" : "无警告"));
+        dataItems.add(new DeviceDataItem("warning", machineStatus.isWarning() ? getString(R.string.Warning) : getString(R.string.No_Warning)));
         return dataItems;
     }
 

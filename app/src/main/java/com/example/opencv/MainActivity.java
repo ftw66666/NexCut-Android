@@ -12,6 +12,7 @@ import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.RectF;
+import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
@@ -24,6 +25,7 @@ import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.style.ImageSpan;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -42,7 +44,6 @@ import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.FileProvider;
@@ -84,6 +85,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -96,7 +98,7 @@ import com.yalantis.ucrop.model.AspectRatio;
 
 // gcode path = /storage/emulated/0/Android/data/com.example.opencv/files/gcodes
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends BaseActivity {
 
     private static final int REQUEST_CODE_OPEN_DOCUMENT = 1;
     private static final int REQUEST_CODE_OPEN_VECTOR_FILE = 4;
@@ -151,7 +153,6 @@ public class MainActivity extends AppCompatActivity {
 
         new Thread(() -> FileUtils.clearAppPicturesDir(this)).start();
 
-
         textColor = getResources().getColor(R.color.light_black);
         backgroundColor = getResources().getColor(R.color.white);
 
@@ -173,7 +174,6 @@ public class MainActivity extends AppCompatActivity {
 //        Intent serviceIntent = new Intent(this, ExitMonitorService.class);
 //        startForegroundService(serviceIntent);
 
-
         handleImportIntent(getIntent());
 
         new Thread(new Runnable() {
@@ -191,7 +191,7 @@ public class MainActivity extends AppCompatActivity {
                         runOnUiThread(() -> SetDeviceButton(apiClient.ConnectDeviceId, deviceState));
                     } else {
                         if (Objects.equals(apiClient.ConnectDeviceId, ""))
-                            runOnUiThread(() -> SetDeviceButton("NexCut-X1"));
+                            runOnUiThread(() -> SetDeviceButton(getString(R.string.default_device_name)));
                         else runOnUiThread(() -> SetDeviceButton(apiClient.ConnectDeviceId));
                     }
                 }
@@ -212,49 +212,78 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void onClickDevice(View view) {
-        Animation scaleIn = AnimationUtils.loadAnimation(this, R.anim.anim_scale_in);
-        view.startAnimation(scaleIn);
-
-        Intent intent = new Intent(MainActivity.this, DeviceActivity.class);
-        startActivity(intent);
+        navigateTo(view, DeviceActivity.class);
     }
 
     public void OnClickDeviceInfo(View view) {
-        Animation scaleIn = AnimationUtils.loadAnimation(this, R.anim.anim_scale_in);
-        view.startAnimation(scaleIn);
-
-        Intent intent = new Intent(MainActivity.this, DeviceInfoActivity.class);
-        startActivity(intent);
+        navigateTo(view, DeviceInfoActivity.class);
     }
 
     public void OnClickDeviceControl(View view) {
-        Animation scaleIn = AnimationUtils.loadAnimation(this, R.anim.anim_scale_in);
-        view.startAnimation(scaleIn);
-
-        Intent intent = new Intent(MainActivity.this, device_Control.class);
-        startActivity(intent);
+        navigateTo(view, device_Control.class);
     }
 
-    public void onClickSetting(View view) {
-        Animation scaleIn = AnimationUtils.loadAnimation(this, R.anim.anim_scale_in);
-        view.startAnimation(scaleIn);
 
-        Intent intent = new Intent(MainActivity.this, SettingActivity.class);
-        startActivity(intent);
+    public void onClickLanguageSetting(View view) {
+        Map<String, Integer> supportLanguages = LanguageManager.getSupportLanguages();
+        if (supportLanguages.isEmpty()) {
+            Toast.makeText(this, R.string.language, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        List<String> languageCodes = new ArrayList<>(supportLanguages.keySet());
+        CharSequence[] displayNames = new CharSequence[languageCodes.size()];
+        for (int i = 0; i < languageCodes.size(); i++) {
+            displayNames[i] = getString(supportLanguages.get(languageCodes.get(i)));
+        }
+
+        String currentCode = LanguageManager.getSelectedLanguageCode(this);
+        final int[] selectedIndex = {Math.max(languageCodes.indexOf(currentCode), 0)};
+
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.language)
+                .setSingleChoiceItems(displayNames, selectedIndex[0],
+                        (dialog, which) -> selectedIndex[0] = which)
+                .setPositiveButton(R.string.confirm, (dialog, which) -> {
+                    String chosenCode = languageCodes.get(selectedIndex[0]);
+                    if (!chosenCode.equals(currentCode)) {
+                        showLanguageConfirmDialog(chosenCode);
+                    }
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void showLanguageConfirmDialog(String languageCode) {
+        new AlertDialog.Builder(this)
+                .setMessage(R.string.sure_to_switch_language)
+                .setPositiveButton(R.string.confirm, (dialog, which) -> applyLanguageChange(languageCode))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+
+    private void applyLanguageChange(String languageCode) {
+        LanguageManager.switchLanguage(this, languageCode, () -> {
+            // 核心修改：添加300ms延迟（覆盖MIUI缓存刷新时间，可根据需要调整为200-500ms）
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                // 原有重启APP逻辑（延迟后执行）
+                Intent intent = getPackageManager().getLaunchIntentForPackage(getPackageName());
+                if (intent != null) {
+                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
+                finishAffinity();
+            }, 200); // 延迟时间：300ms（适配小米/华为等机型的缓存刷新）
+        });
     }
 
     public void editImage(View view) {
-        Animation scaleIn = AnimationUtils.loadAnimation(this, R.anim.anim_scale_in);
-        view.startAnimation(scaleIn);
-
-        Intent intent = new Intent(MainActivity.this, WebWhiteBoardActivity.class);
-        startActivity(intent);
+        super.editImage(view);
     }
 
     public void selectImage(View view) {
-        Animation scaleIn = AnimationUtils.loadAnimation(this, R.anim.anim_scale_in);
-        view.startAnimation(scaleIn);
-
+        animateClick(view);
         Intent intent1 = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
         startActivityForResult(intent1, PICK_IMAGE);
     }
@@ -273,8 +302,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void captureImage(View view) {
-        Animation scaleIn = AnimationUtils.loadAnimation(this, R.anim.anim_scale_in);
-        view.startAnimation(scaleIn);
+        animateClick(view);
 
         Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
         //takePictureIntent.addFlags(0);
@@ -293,11 +321,11 @@ public class MainActivity extends AppCompatActivity {
                 takePictureIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 startActivityForResult(takePictureIntent, CAPTURE_IMAGE);
             } catch (IOException ex) {
-                Toast.makeText(this, "File creation failed", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.File_creation_failed, Toast.LENGTH_SHORT).show();
                 ex.printStackTrace();
             }
         } else {
-            Toast.makeText(this, "No camera app found", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.No_camera_app_found, Toast.LENGTH_SHORT).show();
         }
 //        Intent intent1 = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
 //        startActivityForResult(intent1, CAPTURE_IMAGE);
@@ -316,7 +344,7 @@ public class MainActivity extends AppCompatActivity {
         TextView tvTitle = dialogView.findViewById(R.id.tvTitle);
         ImageButton btnRefresh = dialogView.findViewById(R.id.btnRefresh);
 
-        tvTitle.setText("选择一个加工文件");
+        tvTitle.setText(getString(R.string.gcode_list_title));
 
         // Adapter
         GCodeFileAdapter adapter = new GCodeFileAdapter(this, ncFiles, () -> {
@@ -352,8 +380,8 @@ public class MainActivity extends AppCompatActivity {
                 .setView(dialogView)
                 .setCancelable(true)
                 //.setPositiveButton("分享", null)
-                .setNeutralButton("重置", null)
-                .setNegativeButton("关闭", null);
+                .setNeutralButton(getString(R.string.dialog_reset), null)
+                .setNegativeButton(getString(R.string.dialog_close), null);
 
         currentDialog = builder.create();
         currentDialog.show();
@@ -366,12 +394,12 @@ public class MainActivity extends AppCompatActivity {
 
         btnReset.setOnClickListener(v -> {
             new AlertDialog.Builder(MainActivity.this)
-                    .setMessage("是否重置为默认文件？")
-                    .setPositiveButton("确定", (dialog, which) -> {
+                    .setMessage(R.string.reset_file)
+                    .setPositiveButton(R.string.confirm, (dialog, which) -> {
                         // 用户点击“确定”后，先清空目录，再异步拷贝并刷新列表
                         boolean cleared = FileUtils.clearGcodesDir(MainActivity.this);
                         if (!cleared) {
-                            Toast.makeText(MainActivity.this, "清空 GCode 目录失败", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(MainActivity.this, R.string.fail_to_clear_gcode, Toast.LENGTH_SHORT).show();
                             return;
                         }
 
@@ -381,11 +409,11 @@ public class MainActivity extends AppCompatActivity {
                                 ncFiles.clear();
                                 ncFiles.addAll(GCodeRead.getCopiedNcFiles(MainActivity.this));
                                 adapter.notifyDataSetChanged();
-                                Toast.makeText(MainActivity.this, "重置完成", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(MainActivity.this,R.string.reset_finish, Toast.LENGTH_SHORT).show();
                             });
                         });
                     })
-                    .setNegativeButton("取消", (dialog, which) -> dialog.dismiss())
+                    .setNegativeButton(R.string.cancel, (dialog, which) -> dialog.dismiss())
                     .show();
         });
 
@@ -423,13 +451,13 @@ public class MainActivity extends AppCompatActivity {
 
 
     public void showConfirmationDialog(File selectedFile) {
-        Toast.makeText(this, "已选择: " + selectedFile.getAbsolutePath(), Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, R.string.yixuanze + selectedFile.getAbsolutePath(), Toast.LENGTH_SHORT).show();
 
         new AlertDialog.Builder(this)
-                .setMessage("是否选择传输: " + selectedFile.getName())
-                .setPositiveButton("确定", (dialog, which) -> startFileTransfer(selectedFile))
-                .setNegativeButton("取消", (dialog, which) -> dialog.dismiss())
-                .setNeutralButton("分享", (dialog, which) ->
+                .setMessage(R.string.transmit_decide + selectedFile.getName())
+                .setPositiveButton(R.string.confirm, (dialog, which) -> startFileTransfer(selectedFile))
+                .setNegativeButton(R.string.cancel, (dialog, which) -> dialog.dismiss())
+                .setNeutralButton(R.string.share, (dialog, which) ->
                 {
                     startFileShare(selectedFile);
                     //dialog.dismiss();
@@ -453,7 +481,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void startFileShare(File selectedFile) {
         if (selectedFile == null || !selectedFile.exists()) {
-            Toast.makeText(this, "文件不存在", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.File_does_not_exist, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -467,9 +495,9 @@ public class MainActivity extends AppCompatActivity {
         shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
         try {
-            startActivity(Intent.createChooser(shareIntent, "分享文件"));
+            startActivity(Intent.createChooser(shareIntent, "分享文件(Share File)"));
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "没有可用的应用来分享文件", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.No_available_apps_to_share_the_file, Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -482,23 +510,33 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // 监听 Toolbar 按钮点击事件
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.User_image) {
-            Toast.makeText(this, "社区功能开发中", Toast.LENGTH_SHORT).show();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
-    }
+//    @Override
+//    public boolean onOptionsItemSelected(MenuItem item) {
+//        if (item.getItemId() == R.id.User_image) {
+//            Toast.makeText(this, getString(R.string.community_feature_in_progress), Toast.LENGTH_SHORT).show();
+//            return true;
+//        }
+//        return super.onOptionsItemSelected(item);
+//    }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == EDIT_IMAGE && resultCode == RESULT_OK) {
+            if (!Constant.IsOfficial) {
+                Toast.makeText(this, R.string.NotOfficialError, Toast.LENGTH_SHORT).show();
+                // dialog.dismiss(); // 根据你的流程考虑是否关闭对话框
+                return; // 如果不是官方设备，阻止后续处理
+            }
             Intent intent = new Intent(MainActivity.this, ImageEditActivity.class);
             startActivity(intent);
         }
         if (requestCode == PICK_IMAGE && resultCode == RESULT_OK && data != null) {
+            if (!Constant.IsOfficial) {
+                Toast.makeText(this, R.string.NotOfficialError, Toast.LENGTH_SHORT).show();
+                // dialog.dismiss(); // 根据你的流程考虑是否关闭对话框
+                return; // 如果不是官方设备，阻止后续处理
+            }
             imageUri = data.getData();
             try {
                 //bitmap = MediaStore.Images.Media.getBitmap(this.getContentResolver(), imageUri);
@@ -511,6 +549,11 @@ public class MainActivity extends AppCompatActivity {
                 e.printStackTrace();
             }
         } else if (requestCode == CAPTURE_IMAGE && resultCode == RESULT_OK) {
+            if (!Constant.IsOfficial) {
+                Toast.makeText(this, R.string.NotOfficialError, Toast.LENGTH_SHORT).show();
+                // dialog.dismiss(); // 根据你的流程考虑是否关闭对话框
+                return; // 如果不是官方设备，阻止后续处理
+            }
 //            bitmap = (Bitmap) data.getExtras().get("data");
 //            // 将 Bitmap 保存到临时文件并获取其 URI
 //            try {
@@ -721,86 +764,172 @@ public class MainActivity extends AppCompatActivity {
 
     }
 
+
+//    private void InitialButtons() {
+//        // ========== 全局统一配置 ==========
+//        final int IMG_LEFT_MARGIN_PX = 60;
+//        final int IMG_SIZE_PX = 180;
+//        final String IMG_TEXT_GAP = "   ";
+//
+//        // 1. 判断当前语言（核心：区分中英逻辑）
+//        boolean isEnglish = Locale.getDefault().getLanguage().equals("en");
+//        // 2. 英文模式下Camera专属右移偏移（仅英文生效）
+//        final int CAMERA_EN_RIGHT_OFFSET = 0; // 英文下Camera右移20px，可微调
+//
+//        SpannableString spannable;
+//        Drawable drawable;
+//        ImageSpan imageSpan;
+//        Button button;
+//
+//        SetDeviceButton(getString(R.string.default_device_name));
+//
+//        // ========== 按钮1：Camera（核心修复） ==========
+//        button = findViewById(R.id.button1);
+//        drawable = getResources().getDrawable(R.drawable.new_camera);
+//        drawable.setBounds(0, 0, IMG_SIZE_PX, IMG_SIZE_PX);
+//        imageSpan = new CenteredImageSpan(drawable);
+//        spannable = new SpannableString(" " + IMG_TEXT_GAP + getString(R.string.camera));
+//        spannable.setSpan(imageSpan, 0, 1, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+//
+//        // 核心逻辑：
+//        // - 中文模式：用你原来的数值（IMG_LEFT_MARGIN_PX - 120），完全不受偏移影响
+//        // - 英文模式：在原数值基础上加偏移（右移），仅英文生效
+//        int cameraLeftMargin;
+//        if (isEnglish) {
+//            // 英文：Camera右移（左内边距变大 = 图标右移）
+//            cameraLeftMargin = (IMG_LEFT_MARGIN_PX - 120) + CAMERA_EN_RIGHT_OFFSET;
+//        } else {
+//            // 中文：完全复用你原来的数值，偏移参数不生效
+//            cameraLeftMargin = IMG_LEFT_MARGIN_PX - 120;
+//        }
+//        setupButtonStyle(button, spannable, cameraLeftMargin);
+//
+//        // ========== 按钮2：Gallery（无修改） ==========
+//        button = findViewById(R.id.button2);
+//        drawable = getResources().getDrawable(R.drawable.new_gallery);
+//        drawable.setBounds(0, 0, IMG_SIZE_PX, IMG_SIZE_PX);
+//        imageSpan = new CenteredImageSpan(drawable);
+//        spannable = new SpannableString(" " + IMG_TEXT_GAP + getString(R.string.gallery));
+//        spannable.setSpan(imageSpan, 0, 1, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+//        setupButtonStyle(button, spannable, IMG_LEFT_MARGIN_PX);
+//
+//        // ========== 按钮3：File（无修改） ==========
+//        button = findViewById(R.id.button3);
+//        drawable = getResources().getDrawable(R.drawable.new_file);
+//        drawable.setBounds(0, 0, IMG_SIZE_PX, IMG_SIZE_PX);
+//        imageSpan = new CenteredImageSpan(drawable);
+//        spannable = new SpannableString(" " + IMG_TEXT_GAP + getString(R.string.Prefab));
+//        spannable.setSpan(imageSpan, 0, 1, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+//        setupButtonStyle(button, spannable, IMG_LEFT_MARGIN_PX);
+//
+//        // ========== 按钮4：About（无修改） ==========
+//        button = findViewById(R.id.button4);
+//        drawable = getResources().getDrawable(R.drawable.new_about);
+//        drawable.setBounds(0, 0, IMG_SIZE_PX, IMG_SIZE_PX);
+//        imageSpan = new CenteredImageSpan(drawable);
+//        spannable = new SpannableString(" " + IMG_TEXT_GAP + getString(R.string.about));
+//        spannable.setSpan(imageSpan, 0, 1, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+//        setupButtonStyle(button, spannable, IMG_LEFT_MARGIN_PX);
+//    }
+
+    /**
+     * 统一设置按钮样式（核心：保证所有按钮的图片左间距一致）
+     * @param button 目标按钮
+     * @param spannable 带图片的富文本
+     * @param leftMarginPx 图片距离左边框的固定距离（px）
+     */
+    private void setupButtonStyle(Button button, SpannableString spannable, int leftMarginPx) {
+        // 1. 设置富文本
+        button.setText(spannable);
+        // 2. 统一对齐方式（垂直居中 + 水平左对齐，消除上下偏移）
+        button.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        // 3. 固定左内边距（图片到左边框的核心距离），保留上下右内边距但统一为0
+        button.setPadding(leftMarginPx, 0, 0, 0);
+        // 4. 清除系统默认差异化配置（关键：避免系统自动调整间距）
+        button.setMinWidth(0);               // 清除最小宽度限制
+        button.setMinimumWidth(0);           // 清除最小宽度限制
+        button.setIncludeFontPadding(false); // 清除文字默认内边距
+        button.setTextSize(16);              // 统一文字大小（消除字符宽度差异）
+        button.setTypeface(Typeface.DEFAULT);// 统一字体（消除字体样式差异）
+    }
+
     private void InitialButtons() {
         SpannableString spannable;
         Drawable drawable;
         ImageSpan imageSpan;
         Button button;
-        //设备
-        SetDeviceButton("NexCut-X1");
-        //拍摄
-        button = findViewById(R.id.button1);
-        drawable = getResources().getDrawable(R.drawable.camera_icon);
-        drawable.setBounds(0, 0, 180, 180); // 自定义大小
-        imageSpan = new CenteredImageSpan(drawable);
-        spannable = new SpannableString(" 拍照");
-        spannable.setSpan(imageSpan, 0, 1, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
-        button.setText(spannable);
-        //相册
-        button = findViewById(R.id.button2);
-        drawable = getResources().getDrawable(R.drawable.gallery_icon);
-        drawable.setBounds(0, 0, 180, 180); // 设置大小
-        imageSpan = new CenteredImageSpan(drawable);
-        spannable = new SpannableString(" " + "相册");
-        spannable.setSpan(imageSpan, 0, 1, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
-        button.setText(spannable);
+        SetDeviceButton(getString(R.string.default_device_name));
 
-//        button.setTextColor(textColor);
-//        button.setBackgroundColor(backgroundColor);
-        //文件
+        button = findViewById(R.id.button1);
+        drawable = getResources().getDrawable(R.drawable.new_camera);
+        drawable.setBounds(0, 0, 180, 180);
+        imageSpan = new CenteredImageSpan(drawable);
+        String cameraLabel = getString(R.string.camera);
+        spannable = new SpannableString("   " + cameraLabel);
+        spannable.setSpan(imageSpan, 0, 1, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+        button.setText(spannable);
+        button.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        button.setPadding(60, button.getPaddingTop(), button.getPaddingEnd(), button.getPaddingBottom());
+
+        button = findViewById(R.id.button2);
+        drawable = getResources().getDrawable(R.drawable.new_gallery);
+        drawable.setBounds(0, 0, 180, 180);
+        imageSpan = new CenteredImageSpan(drawable);
+        String galleryLabel = getString(R.string.gallery);
+        spannable = new SpannableString("   " + galleryLabel);
+        spannable.setSpan(imageSpan, 0, 1, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+        button.setText(spannable);
+        button.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        button.setPadding(60, button.getPaddingTop(), button.getPaddingEnd(), button.getPaddingBottom());
+
         button = findViewById(R.id.button3);
-        drawable = getResources().getDrawable(R.drawable.file_icon);
-        drawable.setBounds(0, 0, 180, 180); // 设置大小
+        drawable = getResources().getDrawable(R.drawable.new_file);
+        drawable.setBounds(0, 0, 180, 180);
         imageSpan = new CenteredImageSpan(drawable);
-        spannable = new SpannableString(" " + "文件");
+        String prefabLabel = getString(R.string.Prefab);
+        spannable = new SpannableString("   " + prefabLabel);
         spannable.setSpan(imageSpan, 0, 1, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
         button.setText(spannable);
-        //预设
-        //版本
+        button.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        button.setPadding(60, button.getPaddingTop(), button.getPaddingEnd(), button.getPaddingBottom());
+
         button = findViewById(R.id.button4);
-        drawable = getResources().getDrawable(R.drawable.about_icon);
-        drawable.setBounds(0, 0, 180, 180); // 设置大小
+        drawable = getResources().getDrawable(R.drawable.new_about);
+        drawable.setBounds(0, 0, 180, 180);
         imageSpan = new CenteredImageSpan(drawable);
-        spannable = new SpannableString(" " + "关于");
+        String aboutLabel = getString(R.string.about);
+        spannable = new SpannableString("   " + aboutLabel);
         spannable.setSpan(imageSpan, 0, 1, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
         button.setText(spannable);
+        button.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        button.setPadding(60, button.getPaddingTop(), button.getPaddingEnd(), button.getPaddingBottom());
     }
 
     public void SetDeviceButton(String deviceName) {
-        String buttonText;
-        int deviceNameLength = deviceName.length();
-        Button button = findViewById(R.id.button0);
-        Drawable drawable;
-        drawable = getResources().getDrawable(R.drawable.grayspot);
-        buttonText = deviceName + "\n 未连接";
-        drawable.setBounds(0, 0, 50, 50); // 设置大小
-        ImageSpan imageSpan = new ImageSpan(drawable, ImageSpan.ALIGN_BASELINE);
-        SpannableString spannable = new SpannableString(buttonText);
-        spannable.setSpan(imageSpan, deviceNameLength + 1, deviceNameLength + 2, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
-        button.setText(spannable);
+        updateDeviceStatusButton(deviceName, R.drawable.grayspot, R.string.device_status_disconnected);
     }
 
     public void SetDeviceButton(String deviceName, int connectCode) {
-        String buttonText;
-        int deviceNameLength = deviceName.length();
-        Button button = findViewById(R.id.button0);
-        Drawable drawable;
         if (connectCode == 0) {
-            drawable = getResources().getDrawable(R.drawable.greenspot);
-            buttonText = deviceName + "\n 待机中";
+            updateDeviceStatusButton(deviceName, R.drawable.greenspot, R.string.device_status_idle);
         } else if (connectCode == 1) {
-            drawable = getResources().getDrawable(R.drawable.greenspot);
-            buttonText = deviceName + "\n 加工中";
+            updateDeviceStatusButton(deviceName, R.drawable.greenspot, R.string.device_status_processing);
         } else if (connectCode == 2) {
-            drawable = getResources().getDrawable(R.drawable.grayspot);
-            buttonText = deviceName + "\n 告警";
+            updateDeviceStatusButton(deviceName, R.drawable.grayspot, R.string.device_status_alarm);
         } else {
-            drawable = getResources().getDrawable(R.drawable.grayspot);
-            buttonText = deviceName + "\n 未知错误";
+            updateDeviceStatusButton(deviceName, R.drawable.grayspot, R.string.device_status_unknown);
         }
-        drawable.setBounds(0, 0, 50, 50); // 设置大小
-        ImageSpan imageSpan = new ImageSpan(drawable, ImageSpan.ALIGN_BASELINE);
+    }
+
+    private void updateDeviceStatusButton(String deviceName, int drawableResId, int statusTextResId) {
+        Button button = findViewById(R.id.button0);
+        Drawable drawable = getResources().getDrawable(drawableResId);
+        drawable.setBounds(0, 0, 50, 50);
+        String statusText = getString(statusTextResId);
+        String buttonText = getString(R.string.device_status_template, deviceName, statusText);
         SpannableString spannable = new SpannableString(buttonText);
+        int deviceNameLength = deviceName.length();
+        ImageSpan imageSpan = new ImageSpan(drawable, ImageSpan.ALIGN_BASELINE);
         spannable.setSpan(imageSpan, deviceNameLength + 1, deviceNameLength + 2, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
         button.setText(spannable);
     }
@@ -818,7 +947,7 @@ public class MainActivity extends AppCompatActivity {
         try {
             view.getContext().startActivity(intent);
         } catch (Exception e) {
-            Toast.makeText(view.getContext(), "无法打开浏览器", Toast.LENGTH_SHORT).show();
+            Toast.makeText(view.getContext(), R.string.Unable_to_open_the_browser, Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -887,7 +1016,7 @@ public class MainActivity extends AppCompatActivity {
     private void handleImportIntent(Intent intent) {
         String fileName = intent.getStringExtra("imported_file_name");
         if (fileName != null) {
-            Toast.makeText(this, "已导入文件：" + fileName, Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.File_imported + fileName, Toast.LENGTH_LONG).show();
             intent.removeExtra("imported_file_name"); // 防止重复显示
         }
     }
@@ -943,7 +1072,7 @@ public class MainActivity extends AppCompatActivity {
             }
         } catch (IOException e) {
             e.printStackTrace();
-            Toast.makeText(this, "加载图片失败", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.Failed_to_load_image, Toast.LENGTH_SHORT).show();
         }
     }
 

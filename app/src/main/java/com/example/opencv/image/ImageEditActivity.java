@@ -38,12 +38,12 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.opencv.BaseActivity;
 import com.example.opencv.Constant;
 import com.example.opencv.MainActivity;
 import com.example.opencv.R;
@@ -79,7 +79,7 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class  ImageEditActivity extends AppCompatActivity {
+public class  ImageEditActivity extends BaseActivity {
     private static final int REQUEST_GALLERY = 1;
     private static final int REQUEST_CAMERA = 2;
 
@@ -122,14 +122,14 @@ public class  ImageEditActivity extends AppCompatActivity {
     // 多图层G代码生成
     public void multiLayerGCode() {
         if (layerList == null || layerList.isEmpty()) {
-            Toast.makeText(this, "没有图层数据", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.No_layer_data, Toast.LENGTH_SHORT).show();
             return;
         }
 
         ProgressDialog progressDialog = ProgressDialog.show(
                 ImageEditActivity.this,
-                "处理中",
-                "正在生成多图层 G 代码，请稍候……",
+                "处理中(Processing)",
+                "Generating multi-layer G-code, please wait…",
                 true
         );
 
@@ -190,7 +190,7 @@ public class  ImageEditActivity extends AppCompatActivity {
             } catch (Exception e) {
                 handler.post(() -> {
                     progressDialog.dismiss();
-                    Toast.makeText(ImageEditActivity.this, "处理失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
+                    Toast.makeText(ImageEditActivity.this, R.string.Processing_failed + e.getMessage(), Toast.LENGTH_LONG).show();
                     e.printStackTrace();
                 });
             }
@@ -345,15 +345,15 @@ public class  ImageEditActivity extends AppCompatActivity {
         return true;
     }
 
-    // 监听 Toolbar 按钮点击事件
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.User_image) {
-            Toast.makeText(this, "社区功能开发中", Toast.LENGTH_SHORT).show();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
-    }
+//    // 监听 Toolbar 按钮点击事件
+//    @Override
+//    public boolean onOptionsItemSelected(MenuItem item) {
+//        if (item.getItemId() == R.id.User_image) {
+//            Toast.makeText(this, getString(R.string.community_feature_in_progress), Toast.LENGTH_SHORT).show();
+//            return true;
+//        }
+//        return super.onOptionsItemSelected(item);
+//    }
     private void InitialImage() {
         String uriString = getIntent().getStringExtra("imageUri");
         if (uriString == null) return;
@@ -369,7 +369,7 @@ public class  ImageEditActivity extends AppCompatActivity {
             imageView.setImageBitmap(selectedBitmap);
         } catch (IOException e) {
             e.printStackTrace();
-            Toast.makeText(this, "图片加载失败", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.Image_failed_to_load, Toast.LENGTH_SHORT).show();
         }
         filterBaseBitmap = selectedBitmap.copy(selectedBitmap.getConfig(), true);
     }
@@ -381,7 +381,7 @@ public class  ImageEditActivity extends AppCompatActivity {
             contrastSeekBar.setProgress(100);
             brightnessSeekBar.setProgress(100);
         } else {
-            Toast.makeText(this, "没有原始图像可还原", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.No_image_restoration, Toast.LENGTH_SHORT).show();
         }
         filterBaseBitmap = selectedBitmap.copy(selectedBitmap.getConfig(), true);
 
@@ -507,7 +507,7 @@ public class  ImageEditActivity extends AppCompatActivity {
             selectedBitmap = invertedBitmap;
             imageView.setImageBitmap(selectedBitmap);
         } else {
-            Toast.makeText(this, "请先选择图片", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.image_first, Toast.LENGTH_SHORT).show();
         }
         updateFilterBase();
 
@@ -940,17 +940,17 @@ public class  ImageEditActivity extends AppCompatActivity {
 
     public void showSaveDialog(Context context, String gcode) {
         AlertDialog.Builder builder = new AlertDialog.Builder(context);
-        builder.setTitle("输入文件名");
+        builder.setTitle(R.string.Enter_file_name);
 
         // 创建输入框
         final EditText input = new EditText(context);
-        input.setHint("请输入文件名");
+        input.setHint(R.string.Enter_file_name);
         builder.setView(input);
 
-        builder.setPositiveButton("保存", (dialog, which) -> {
+        builder.setPositiveButton(R.string.save, (dialog, which) -> {
             String fileName = input.getText().toString().trim();
             GCode.saveGCodeToFile(gcode, context, fileName);
-            Toast.makeText(context, "保存成功", Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, R.string.Saved_successfully, Toast.LENGTH_SHORT).show();
 
             Intent intent = new Intent(this, MainActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -958,7 +958,7 @@ public class  ImageEditActivity extends AppCompatActivity {
             finish();
         });
 
-        builder.setNegativeButton("取消", (dialog, which) -> dialog.dismiss());
+        builder.setNegativeButton(R.string.cancel, (dialog, which) -> dialog.dismiss());
 
         builder.show();
     }
@@ -976,12 +976,12 @@ public class  ImageEditActivity extends AppCompatActivity {
     private void readGCode() {
         List<File> ncFiles = GCodeRead.getCopiedNcFiles(this);
         if (ncFiles.isEmpty()) {
-            Toast.makeText(this, "没有找到已复制的 GCode 文件", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.no_gcode_found, Toast.LENGTH_SHORT).show();
             return;
         }
 
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("选择一个加工文件");
+        builder.setTitle(getString(R.string.gcode_list_title));
 
         String[] fileArray = new String[ncFiles.size()];
         for (int i = 0; i < ncFiles.size(); i++) {
@@ -992,8 +992,8 @@ public class  ImageEditActivity extends AppCompatActivity {
             File selectedFile = ncFiles.get(which);
             // 创建第二个AlertDialog
             AlertDialog.Builder secondDialogBuilder = new AlertDialog.Builder(ImageEditActivity.this);
-            secondDialogBuilder.setMessage("是否选择传输: " + selectedFile.getName());
-            secondDialogBuilder.setPositiveButton("确定", new DialogInterface.OnClickListener() {
+            secondDialogBuilder.setMessage(R.string.transmit + selectedFile.getName());
+            secondDialogBuilder.setPositiveButton(R.string.confirm, new DialogInterface.OnClickListener() {
                 @Override
                 public void onClick(DialogInterface dialog, int which) {
                     new Thread(new Runnable() {
@@ -1011,7 +1011,7 @@ public class  ImageEditActivity extends AppCompatActivity {
                     }).start();
                 }
             });
-            secondDialogBuilder.setNegativeButton("取消", new DialogInterface.OnClickListener() {
+            secondDialogBuilder.setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {
                 @Override
                 public void onClick(DialogInterface dialog, int which) {
                     dialog.dismiss();
@@ -1027,7 +1027,7 @@ public class  ImageEditActivity extends AppCompatActivity {
 
     private void applyHalftone() {
         runOnUiThread(() -> {
-            Toast.makeText(this, "运算中", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.In_operation, Toast.LENGTH_LONG).show();
         });
         if (selectedBitmap != null) {
             selectedBitmap = HalftoneDithering.applyHalftone(selectedBitmap);
@@ -1336,8 +1336,8 @@ private void graffitiToGCode() {
     // 2. 立即向用户显示一个加载提示框
     ProgressDialog progressDialog = ProgressDialog.show(
             ImageEditActivity.this,
-            "处理中",
-            "正在加载图像并生成 G 代码，请稍候……",
+            "处理中(Processing)",
+            "Loading image and generating G-code, please wait...",
             true
     );
 
@@ -1422,7 +1422,7 @@ private void graffitiToGCode() {
             // 10. 任何步骤出错，都回到UI线程显示错误信息
             handler.post(() -> {
                 progressDialog.dismiss();
-                Toast.makeText(ImageEditActivity.this, "处理失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
+                Toast.makeText(ImageEditActivity.this, R.string.Processing_failed + e.getMessage(), Toast.LENGTH_LONG).show();
                 e.printStackTrace(); // 在logcat中打印详细错误堆栈，方便调试
             });
         }
@@ -1446,7 +1446,7 @@ private void graffitiToGCode() {
             startActivity(intent);
         } catch (IOException e) {
             e.printStackTrace();
-            Toast.makeText(this, "图片处理失败", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.Image_processing_failed, Toast.LENGTH_SHORT).show();
         }
 
         // 旧方案：通过base64传递图片（已注释，因大图会报TransactionTooLargeException）
@@ -1469,28 +1469,10 @@ private void graffitiToGCode() {
         */
     }
 
-    public void mainPage(View view)
-    {
-        Animation scaleIn = AnimationUtils.loadAnimation(this, R.anim.anim_scale_in);
-        view.startAnimation(scaleIn);
-
-        Intent intent = new Intent(this, MainActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        startActivity(intent);
-        finish();
-    }
-
     public void editImage(View view) {
         graffiti();
     }
 
-    public void onClickSetting(View view) {
-        Animation scaleIn = AnimationUtils.loadAnimation(this, R.anim.anim_scale_in);
-        view.startAnimation(scaleIn);
-
-        Intent intent = new Intent(this, SettingActivity.class);
-        startActivity(intent);
-    }
 
 
 }

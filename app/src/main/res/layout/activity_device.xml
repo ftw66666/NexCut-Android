@@ -66,19 +66,19 @@
 
                     <TextView
                         android:id="@+id/textView3"
-                        android:layout_width="0dp"
+                        android:layout_width="103dp"
                         android:layout_height="match_parent"
                         android:layout_weight="0.3"
                         android:gravity="center"
-                        android:text="设备型号" />
+                        android:text="@string/device_model" />
 
                     <TextView
                         android:id="@+id/textView4"
-                        android:layout_width="0dp"
+                        android:layout_width="69dp"
                         android:layout_height="match_parent"
                         android:layout_weight="0.3"
                         android:gravity="center"
-                        android:text="设备编号" />
+                        android:text="@string/Device_number" />
                 </LinearLayout>
 
                 <androidx.recyclerview.widget.RecyclerView
@@ -101,6 +101,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:orientation="horizontal">
+
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/button8"
                     android:layout_width="wrap_content"
@@ -109,8 +110,9 @@
                     android:layout_marginEnd="10dp"
                     android:clickable="true"
                     android:onClick="OnClickDeviceInfo"
-                    android:text="设备信息"
-                    android:textSize="30dp"></androidx.appcompat.widget.AppCompatButton>
+                    android:text="@string/DeviceInfo"
+                    android:textSize="20dp" />
+
 
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/button9"
@@ -119,9 +121,10 @@
                     android:layout_gravity="center"
                     android:layout_marginStart="10dp"
                     android:onClick="OnClickDeviceControl"
-                    android:text="设备控制"
-                    android:textSize="30dp"></androidx.appcompat.widget.AppCompatButton>
+                    android:text="@string/DeviceControl"
+                    android:textSize="20dp" />
             </LinearLayout>
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -137,12 +140,11 @@
                     android:clickable="true"
                     android:onClick="OnClickSetPlanform"
                     android:text="设备尺寸"
-                    android:visibility="gone"
-                    android:textSize="30dp"></androidx.appcompat.widget.AppCompatButton>
+                    android:textSize="30dp"
+                    android:visibility="gone"></androidx.appcompat.widget.AppCompatButton>
 
             </LinearLayout>
         </LinearLayout>
-
 
 
         <LinearLayout
@@ -162,7 +164,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:onClick="showHelpInfo"
-                android:text="找不到目标设备?"
+                android:text="@string/CantFand"
                 android:textColor="@color/main"></TextView>
 
             <androidx.appcompat.widget.AppCompatButton
@@ -171,7 +173,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:onClick="toSystemWifi"
-                android:text="配置Wi-Fi"></androidx.appcompat.widget.AppCompatButton>
+                android:text="@string/WIFISet"></androidx.appcompat.widget.AppCompatButton>
         </LinearLayout>
 
         <LinearLayout
@@ -218,10 +220,10 @@
                 android:layout_marginVertical="10dp"
                 android:layout_weight="0.4"
                 android:adjustViewBounds="true"
+                android:src="@drawable/goback_icon"
                 android:background="@null"
-                android:onClick="onClickSetting"
-                android:scaleType="fitCenter"
-                android:src="@drawable/setting_icon" />
+                android:onClick="goBack"
+                android:scaleType="fitCenter" />
         </LinearLayout>
-</LinearLayout>
+    </LinearLayout>
 </LinearLayout>

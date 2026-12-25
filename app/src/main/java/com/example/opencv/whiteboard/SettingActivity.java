@@ -15,12 +15,12 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.opencv.BaseActivity;
 import com.example.opencv.Constant;
 import com.example.opencv.MainActivity;
 import com.example.opencv.R;
@@ -28,7 +28,7 @@ import com.example.opencv.http.ApiClient;
 import com.example.opencv.webwhiteboard.WebWhiteBoardActivity;
 
 
-public class SettingActivity extends AppCompatActivity implements DragBoxView.PositionListener {
+public class SettingActivity extends BaseActivity implements DragBoxView.PositionListener {
     private DragBoxView dragBoxView;
     private EditText etBigWidth, etBigHeight, etSmallWidth, etSmallHeight, etPosX, etPosY;
     private TextView etSizeInfo, tvSizeInfo, tvPosition;
@@ -90,7 +90,7 @@ public class SettingActivity extends AppCompatActivity implements DragBoxView.Po
                 int height = parseInt(etBigHeight.getText().toString(), dragBoxView.getBigBoxHeight());
 
                 if (width <= 0 || height <= 0) {
-                    showToast("平台尺寸必须大于0");
+                    showToast(getString(R.string.error_platform_positive));
                     return;
                 }
 
@@ -100,7 +100,7 @@ public class SettingActivity extends AppCompatActivity implements DragBoxView.Po
                 updateSizeDisplay();
                 runOnUiThread(this::initialInputHint);
             } catch (NumberFormatException e) {
-                showToast("请输入有效数字");
+                showToast(getString(R.string.error_invalid_number));
             }
         });
 
@@ -110,17 +110,17 @@ public class SettingActivity extends AppCompatActivity implements DragBoxView.Po
                 int height = parseInt(etSmallHeight.getText().toString(), dragBoxView.getSmallBoxHeight());
 
                 if (width <= 0 || height <= 0) {
-                    showToast("打印尺寸必须大于0");
+                    showToast(getString(R.string.error_small_positive));
                     return;
                 }
 
                 if (width > dragBoxView.getBigBoxWidth()) {
-                    showToast("打印宽度不能超过平台宽度");
+                    showToast(getString(R.string.error_small_width_exceed));
                     return;
                 }
 
                 if (height > dragBoxView.getBigBoxHeight()) {
-                    showToast("打印长度不能超过平台长度");
+                    showToast(getString(R.string.error_small_height_exceed));
                     return;
                 }
 
@@ -128,7 +128,7 @@ public class SettingActivity extends AppCompatActivity implements DragBoxView.Po
                 updateSizeDisplay();
                 runOnUiThread(this::initialInputHint);
             } catch (NumberFormatException e) {
-                showToast("请输入有效数字");
+                showToast(getString(R.string.error_invalid_number));
             }
         });
 
@@ -142,12 +142,12 @@ public class SettingActivity extends AppCompatActivity implements DragBoxView.Po
             float maxY = dragBoxView.getBigBoxHeight() - dragBoxView.getSmallBoxHeight();
 
             if (x < 0 || x > maxX) {
-                showToast("X坐标需在0~" + maxX + "之间");
+                showToast(getString(R.string.error_x_range, maxX));
                 return;
             }
 
             if (y < 0 || y > maxY) {
-                showToast("Y坐标需在0~" + maxY + "之间");
+                showToast(getString(R.string.error_y_range, maxY));
                 return;
             }
             dragBoxView.setSmallBoxPosition(x, y);
@@ -172,15 +172,15 @@ public class SettingActivity extends AppCompatActivity implements DragBoxView.Po
         return true;
     }
 
-    // 监听 Toolbar 按钮点击事件
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.User_image) {
-            Toast.makeText(this, "社区功能开发中", Toast.LENGTH_SHORT).show();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
-    }
+//    // 监听 Toolbar 按钮点击事件
+//    @Override
+//    public boolean onOptionsItemSelected(MenuItem item) {
+//        if (item.getItemId() == R.id.User_image) {
+//            Toast.makeText(this, getString(R.string.community_feature_in_progress), Toast.LENGTH_SHORT).show();
+//            return true;
+//        }
+//        return super.onOptionsItemSelected(item);
+//    }
 
     private void saveConstants() {
         getSharedPreferences("config", MODE_PRIVATE)
@@ -192,7 +192,7 @@ public class SettingActivity extends AppCompatActivity implements DragBoxView.Po
                 .putFloat("PrintStartX", (float) Constant.PrintStartX)
                 .putFloat("PrintStartY", (float) Constant.PrintStartY)
                 .apply(); // 异步保存
-        showToast("参数已保存");
+        showToast(getString(R.string.toast_params_saved));
     }
 
 
@@ -221,11 +221,11 @@ public class SettingActivity extends AppCompatActivity implements DragBoxView.Po
     // 更新尺寸显示
     private void updateSizeDisplay() {
         saveConstants(); // 保存配置
-        String tvSizeText = String.format("机床幅面(蓝框)：%dx%d",
+        String tvSizeText = getString(R.string.size_big_format,
                 dragBoxView.getBigBoxWidth(),
                 dragBoxView.getBigBoxHeight());
 
-        String etSizeText = String.format("绘图区(红框)：%dx%d",
+        String etSizeText = getString(R.string.size_small_format,
                 dragBoxView.getSmallBoxWidth(),
                 dragBoxView.getSmallBoxHeight());
 
@@ -244,7 +244,7 @@ public class SettingActivity extends AppCompatActivity implements DragBoxView.Po
             etPosY.setHint(String.valueOf(y));
 
             // 设置坐标显示
-            tvPosition.setText(String.format("实时坐标：X=%.1f, Y=%.1f", x, y));
+            tvPosition.setText(getString(R.string.position_format, x, y));
         });
     }
 

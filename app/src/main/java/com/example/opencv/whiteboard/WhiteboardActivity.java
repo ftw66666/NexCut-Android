@@ -28,13 +28,13 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.FragmentTransaction;
 
+import com.example.opencv.BaseActivity;
 import com.example.opencv.Constant;
 import com.example.opencv.MainActivity;
 import com.example.opencv.R;
@@ -48,7 +48,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 
 
-public class WhiteboardActivity extends AppCompatActivity {
+public class WhiteboardActivity extends BaseActivity {
     private static final int REQUEST_IMAGE = 2;
     private ArrayList<String> mSelectPath;
     private WhiteBoardFragment whiteBoardFragment;
@@ -166,14 +166,14 @@ public class WhiteboardActivity extends AppCompatActivity {
     }
 
     // 监听 Toolbar 按钮点击事件
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.User_image) {
-            Toast.makeText(this, "社区功能开发中", Toast.LENGTH_SHORT).show();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
-    }
+//    @Override
+//    public boolean onOptionsItemSelected(MenuItem item) {
+//        if (item.getItemId() == R.id.User_image) {
+//            Toast.makeText(this, getString(R.string.community_feature_in_progress), Toast.LENGTH_SHORT).show();
+//            return true;
+//        }
+//        return super.onOptionsItemSelected(item);
+//    }
 
 //    @Override
 //    public boolean onCreateOptionsMenu(Menu menu) {
@@ -557,7 +557,7 @@ public class WhiteboardActivity extends AppCompatActivity {
             builder.setPositiveButton("确认", (dialog, which) -> {
                 if(!Constant.IsOfficial)
                 {
-                    Toast.makeText(this, "请先连接至NexCut官方设备", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.NotOfficialError, Toast.LENGTH_SHORT).show();
                     // dialog.dismiss(); // 根据你的流程考虑是否关闭对话框
                     return; // 如果不是官方设备，阻止后续处理
                 }
