@@ -1,1 +1,5 @@
-/build
+# 库模块生成目录
+/build/
+/debug/
+/release/
+/outputs/
