@@ -9,6 +9,7 @@ import android.util.Log;
 import android.widget.Toast;
 
 import com.example.opencv.Constant;
+import com.example.opencv.R;
 import com.example.opencv.Utils.ProgressBarUtils;
 
 import java.io.BufferedInputStream;
@@ -223,16 +224,16 @@ public class ModbusTCPClient {
             } catch (IOException e) {
                 if (retryCount < 3) { // 限制最多重试3次
                     if (Reconnect()) {
-                        Log.d("fileaddr", "read重连成功");
+                        Log.d("fileaddr", "read reconnection successful");
                         // 重试时递增计数器
                         return readReg(startAddress, quantity, retryCount + 1);
                     } else {
                         disconnect();
-                        throw new ModbusException("重连失败: " + e.getMessage());
+                        throw new ModbusException(R.string.Reconnection_failed + e.getMessage());
                     }
                 } else {
                     disconnect();
-                    throw new ModbusException("read超过最大重试次数(3次): " + e.getMessage());
+                    throw new ModbusException(R.string.Reconnection_failed_info + e.getMessage());
                 }
             }
         }
@@ -245,7 +246,7 @@ public class ModbusTCPClient {
 
     public boolean Reconnect() {
         disconnect();
-        Log.d("fileaddr", "进入重连");
+        Log.d("fileaddr", "进入重连(Reconnecting)");
         int MaxRetry = 3;
         int retryCount = 0;
         while (retryCount < MaxRetry) {
@@ -257,11 +258,11 @@ public class ModbusTCPClient {
             try {
                 connect(LastHost, LastPort, unitId);
                 if (isConnected.get()) {
-                    Log.d("fileaddr", "重连成功");
+                    Log.d("fileaddr", "重连成功(Reconnected successfully)");
                     return true;
                 }
             } catch (ModbusException e) {
-                Log.d("fileaddr", "重连失败: " + e.getMessage());
+                Log.d("fileaddr", "Reconnection failed: " + e.getMessage());
             }
             retryCount++;
         }
@@ -309,15 +310,15 @@ public class ModbusTCPClient {
                 if (retryCount < 3) { // 限制最多重试3次
                     if (Reconnect()) {
                         // 重试时递增计数器
-                        Log.d("fileaddr", "write重连成功");
+                        Log.d("fileaddr", "write reconnection successful");
                         writeReg(startAddr, values, retryCount + 1);
                     } else {
                         disconnect();
-                        throw new ModbusException("重连失败: " + e.getMessage());
+                        throw new ModbusException("Reconnection failed: " + e.getMessage());
                     }
                 } else {
                     disconnect();
-                    throw new ModbusException("write超过最大重试次数(3次): " + e.getMessage());
+                    throw new ModbusException("write exceeded the maximum retry count (3 times): " + e.getMessage());
                 }
             }
         }
@@ -361,15 +362,15 @@ public class ModbusTCPClient {
                 if (retryCount < 3) { // 限制最多重试3次
                     if (Reconnect()) {
                         // 重试时递增计数器
-                        Log.d("fileaddr", "file重连成功");
+                        Log.d("fileaddr", "File reconnected successfully");
                         FileTransportByte(fileAddr, byteData, retryCount + 1);
                     } else {
                         disconnect();
-                        throw new ModbusException("重连失败: " + e.getMessage());
+                        throw new ModbusException("Reconnection failed: " + e.getMessage());
                     }
                 } else {
                     disconnect();
-                    throw new ModbusException("file超过最大重试次数(3次): " + e.getMessage());
+                    throw new ModbusException("File exceeded the maximum retry limit (3 times): " + e.getMessage());
                 }
             }
         }
@@ -627,7 +628,7 @@ public class ModbusTCPClient {
     }
 
     public void onWriteFailed(Context context, String error) {
-        Toast toast = Toast.makeText(context, error + ".请检查连接是否正常", Toast.LENGTH_SHORT);
+        Toast toast = Toast.makeText(context, error +"."+ R.string.CHECK_CONNECT, Toast.LENGTH_SHORT);
         toast.show();
     }
 

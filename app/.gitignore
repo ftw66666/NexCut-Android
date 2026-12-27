@@ -1,2 +1,5 @@
-/build
-/release
+# 应用模块生成目录，保留 libs 和 src/main/assets
+/build/
+/debug/
+/release/
+/outputs/

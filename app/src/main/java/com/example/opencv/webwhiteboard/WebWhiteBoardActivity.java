@@ -1,54 +1,60 @@
 package com.example.opencv.webwhiteboard;
 
+import android.app.AlertDialog;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
+import android.webkit.JsResult;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.webkit.JavascriptInterface;
-import android.webkit.WebChromeClient;
-import android.webkit.ValueCallback;
-import android.webkit.DownloadListener;
-import android.webkit.URLUtil;
+import android.widget.LinearLayout;
+import android.widget.Toast;
+
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
+import com.example.opencv.BaseActivity;
+import com.example.opencv.Constant;
+import com.example.opencv.LanguageManager;
+import com.example.opencv.MainActivity;
+import com.example.opencv.R;
+import com.example.opencv.http.Control;
+import com.example.opencv.webwhiteboard.WebLanguageBridge;
+
+import org.json.JSONObject;
+
 import android.content.Intent;
 import android.net.Uri;
 import android.app.Activity;
 import android.Manifest;
 import android.content.pm.PackageManager;
-import android.widget.LinearLayout;
-import android.widget.Toast;
-
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
-
 import android.os.Environment;
 import android.content.Context;
 import android.app.DownloadManager;
 import android.os.Build;
-
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.app.AppCompatDelegate;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-
-import com.example.opencv.Constant;
-import com.example.opencv.MainActivity;
-import com.example.opencv.R;
-
-import org.json.JSONObject;
+import android.webkit.DownloadListener;
+import android.webkit.URLUtil;
+import android.webkit.JavascriptInterface;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 
-public class WebWhiteBoardActivity extends AppCompatActivity {
+public class WebWhiteBoardActivity extends BaseActivity {
     private WebView webView;
+    private String languageCode;
+    private WebLanguageBridge languageBridge;
     private ValueCallback<Uri[]> uploadMessage;
     private final static int FILE_CHOOSER_RESULT_CODE = 10000;
     private final static int CAMERA_PERMISSION_REQUEST_CODE = 10001;
@@ -67,6 +73,11 @@ public class WebWhiteBoardActivity extends AppCompatActivity {
         // 1. 启用 EdgeToEdge 模式
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_webwhiteboard);
+
+        // 开启WebView调试（方便排查问题）
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+            WebView.setWebContentsDebuggingEnabled(true);
+        }
 
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
         // 隐藏导航栏和状态栏
@@ -143,6 +154,10 @@ public class WebWhiteBoardActivity extends AppCompatActivity {
         webSettings.setMediaPlaybackRequiresUserGesture(false);
         webSettings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
 
+        languageCode = LanguageManager.getSelectedLanguageCode(this);
+        languageBridge = new WebLanguageBridge(languageCode);
+        webView.addJavascriptInterface(languageBridge, "AndroidLanguage");
+
         // 设置下载监听器
         webView.setDownloadListener(new DownloadListener() {
             @Override
@@ -170,8 +185,9 @@ public class WebWhiteBoardActivity extends AppCompatActivity {
             }
         });
 
-        // 支持input type=file文件选择
+        // 支持input type=file文件选择 + 拦截JS弹窗逻辑
         webView.setWebChromeClient(new WebChromeClient() {
+            // ========== 原有功能：文件选择 ==========
             @Override
             public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
                 if (uploadMessage != null) {
@@ -186,7 +202,7 @@ public class WebWhiteBoardActivity extends AppCompatActivity {
                 return true;
             }
 
-            // 处理摄像头权限请求
+            // ========== 原有功能：摄像头权限请求 ==========
             @Override
             public void onPermissionRequest(android.webkit.PermissionRequest request) {
                 String[] resources = request.getResources();
@@ -208,6 +224,50 @@ public class WebWhiteBoardActivity extends AppCompatActivity {
                 }
                 // 其他权限请求
                 request.grant(request.getResources());
+            }
+
+            // ========== 核心：拦截原生JS Alert弹窗（最高优先级） ==========
+            @Override
+            public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
+                Log.d("JsAlertInterceptor", "拦截到原生alert: " + message);
+
+                // 1. 翻译弹窗文本
+                String translatedMsg = languageBridge.translate(message);
+                Log.d("JsAlertInterceptor", "翻译后文本: " + translatedMsg);
+
+                // 2. 显示Android原生弹窗（替代WebView的alert）
+                new AlertDialog.Builder(WebWhiteBoardActivity.this)
+                        .setMessage(translatedMsg)
+                        .setPositiveButton("OK", (dialog, which) -> {
+                            result.confirm(); // 必须调用，否则JS会阻塞
+                            dialog.dismiss();
+                        })
+                        .setCancelable(false) // 禁止点击外部关闭，和JS Alert行为一致
+                        .show();
+
+                // 返回true表示拦截，不再执行原生alert
+                return true;
+            }
+
+            // ========== 拦截原生JS Confirm弹窗（可选） ==========
+            @Override
+            public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
+                String translatedMsg = languageBridge.translate(message);
+
+                new AlertDialog.Builder(WebWhiteBoardActivity.this)
+                        .setMessage(translatedMsg)
+                        .setPositiveButton("OK", (dialog, which) -> {
+                            result.confirm();
+                            dialog.dismiss();
+                        })
+                        .setNegativeButton("Cancel", (dialog, which) -> {
+                            result.cancel();
+                            dialog.dismiss();
+                        })
+                        .setCancelable(false)
+                        .show();
+
+                return true;
             }
         });
 
@@ -246,7 +306,6 @@ public class WebWhiteBoardActivity extends AppCompatActivity {
             }
 
             // 新增：设置自定义下载路径
-
             @JavascriptInterface
             public void setDownloadPath(String path) {
                 runOnUiThread(() -> {
@@ -289,14 +348,17 @@ public class WebWhiteBoardActivity extends AppCompatActivity {
                         fos.write(decodedBytes);
                         fos.close();
 
+                        // --- 核心修改：保存成功后直接调用分享 ---
+                        showConfirmationDialog(targetFile);
+
                         Toast.makeText(WebWhiteBoardActivity.this,
-                                "文件已保存: " + fileName + " 到 " + customDownloadPath,
+                                R.string.File_has_been_saved + fileName + R.string.to + customDownloadPath,
                                 Toast.LENGTH_SHORT).show();
 
                     } catch (Exception e) {
                         e.printStackTrace();
                         Toast.makeText(WebWhiteBoardActivity.this,
-                                "保存文件失败: " + e.getMessage(),
+                                R.string.Failed_to_save_file + e.getMessage(),
                                 Toast.LENGTH_SHORT).show();
                     }
                 });
@@ -320,6 +382,29 @@ public class WebWhiteBoardActivity extends AppCompatActivity {
                     // 打印日志以便调试
                     android.util.Log.d("WebViewDebug", "LocalStorage cleared on page finished.");
                 }
+
+                applyWebLanguage(view);
+
+                // ========== 兜底：再次覆盖原生alert（防止页面加载后被重写） ==========
+                String reOverrideAlertScript = "(function(){" +
+                        "  const originAlert = window.alert;" +
+                        "  window.alert = function(msg) {" +
+                        "    console.log('JS层拦截alert:', msg);" +
+                        "    // 先尝试翻译，再调用原方法（备用方案）" +
+                        "    let translated = msg;" +
+                        "    try {" +
+                        "      translated = window.AndroidLanguage.translate(msg);" +
+                        "    } catch(e) {}" +
+                        "    originAlert(translated);" +
+                        "  };" +
+                        "})();";
+
+                view.evaluateJavascript(reOverrideAlertScript, new ValueCallback<String>() {
+                    @Override
+                    public void onReceiveValue(String value) {
+                        Log.d("JsAlertInterceptor", "兜底alert覆盖脚本执行完成: " + value);
+                    }
+                });
 
                 // 处理图片传递
                 String imagePath = getIntent().getStringExtra("imagePath");
@@ -444,18 +529,39 @@ public class WebWhiteBoardActivity extends AppCompatActivity {
             }
         });
 
-        //webView.loadUrl("file:///android_asset/whiteboard/index.html");
-        // 根据是否有数据决定首屏路由：有数据去首页，无数据去白板
-        String startImagePath = getIntent().getStringExtra("imagePath");
-        String startVector = getIntent().getStringExtra("vectorIMAGE");
-        String startImageBase64 = getIntent().getStringExtra("imageBase64");
-        boolean hasData = (startImagePath != null && !startImagePath.isEmpty())
-                || (startVector != null && !startVector.isEmpty())
-                || (startImageBase64 != null && !startImageBase64.isEmpty());
-        String startUrl = hasData
-                ? "file:///android_asset/whiteboard/index.html#/"
-                : "file:///android_asset/whiteboard/index.html#/whiteboard";
-        webView.loadUrl(startUrl);
+        // ========== 核心修改：提前注入alert覆盖脚本，再加载页面 ==========
+        // 1. 定义提前覆盖alert的脚本
+        String preOverrideAlertScript = "(function(){" +
+                "  // 页面加载初期立即覆盖alert" +
+                "  const originAlert = window.alert;" +
+                "  window.alert = function(msg) {" +
+                "    console.log('提前拦截alert:', msg);" +
+                "    // 直接调用Android的onJsAlert（优先级最高）" +
+                "    originAlert(msg);" +
+                "  };" +
+                "  console.log('alert已提前覆盖');" +
+                "})();";
+
+        // 2. 先注入脚本，再加载页面
+        webView.evaluateJavascript(preOverrideAlertScript, new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String value) {
+                Log.d("JsAlertInterceptor", "提前alert覆盖脚本执行完成: " + value);
+
+                // 注入完成后加载页面
+                String startImagePath = getIntent().getStringExtra("imagePath");
+                String startVector = getIntent().getStringExtra("vectorIMAGE");
+                String startImageBase64 = getIntent().getStringExtra("imageBase64");
+                boolean hasData = (startImagePath != null && !startImagePath.isEmpty())
+                        || (startVector != null && !startVector.isEmpty())
+                        || (startImageBase64 != null && !startImageBase64.isEmpty());
+                String startUrl = hasData
+                        ? "file:///android_asset/whiteboard/index.html#/"
+                        : "file:///android_asset/whiteboard/index.html#/whiteboard";
+
+                webView.loadUrl(startUrl);
+            }
+        });
     }
 
     /**
@@ -574,48 +680,104 @@ public class WebWhiteBoardActivity extends AppCompatActivity {
         if (requestCode == CAMERA_PERMISSION_REQUEST_CODE) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 // 摄像头权限已授予
-                Toast.makeText(this, "摄像头权限已授予", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, getString(R.string.toast_camera_permission_granted), Toast.LENGTH_SHORT).show();
                 // 重新加载页面以启用摄像头功能
                 webView.reload();
             } else {
                 // 摄像头权限被拒绝
-                Toast.makeText(this, "摄像头权限被拒绝，拍照功能将无法使用", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, getString(R.string.toast_camera_permission_denied), Toast.LENGTH_LONG).show();
             }
         } else if (requestCode == STORAGE_PERMISSION_REQUEST_CODE) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 // 存储权限已授予
-                Toast.makeText(this, "存储权限已授予，可以正常下载文件", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, getString(R.string.toast_storage_permission_granted), Toast.LENGTH_SHORT).show();
             } else {
                 // 存储权限被拒绝
-                Toast.makeText(this, "存储权限被拒绝，无法下载文件", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, getString(R.string.toast_storage_permission_denied), Toast.LENGTH_LONG).show();
             }
         }
     }
 
-    public void mainPage(View view) {
-        Animation scaleIn = AnimationUtils.loadAnimation(this, R.anim.anim_scale_in);
-        view.startAnimation(scaleIn);
-
-        Intent intent = new Intent(this, MainActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        startActivity(intent);
-        finish();
-    }
-    public void goBack(View view) {
-        Animation scaleIn = AnimationUtils.loadAnimation(this, R.anim.anim_scale_in);
-        view.startAnimation(scaleIn);
-
-        // 方式1：直接调用返回键逻辑（API 29+）
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            getOnBackPressedDispatcher().onBackPressed();
+    private void applyWebLanguage(WebView view) {
+        if (view == null) {
+            return;
         }
-        // 方式2：兼容旧版本
-        else {
-            if (!isFinishing()) {
-                finish();
-                // 如果需要带动画
-                //overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+        String script =
+                "(function(){try{"
+                        + "if(typeof AndroidLanguage==='undefined'){return;}"
+                        + "var lang=AndroidLanguage.getLanguage();"
+                        + "if(lang){document.documentElement.setAttribute('lang',lang);}"
+                        + "if(lang!=='en'){return;}"
+                        + "var translations={};"
+                        + "try{translations=JSON.parse(AndroidLanguage.getTranslations()||'{}');}catch(e){translations={};}"
+                        + "var keys=Object.keys(translations).sort(function(a,b){return b.length-a.length;});"
+                        + "var translateNative=function(value){if(!value){return value;}try{var nativeResult=AndroidLanguage.translate(value);if(nativeResult){return nativeResult;}}catch(e){}return value;};"
+                        + "var replaceText=function(value){if(!value){return value;}var nativeCandidate=translateNative(value);if(nativeCandidate!==value){return nativeCandidate;}var result=value;"
+                        + "keys.forEach(function(key){if(!key){return;}if(result.indexOf(key)!==-1){var replacement=translations[key];"
+                        + "if(typeof replacement==='string'){result=result.split(key).join(replacement);}}});"
+                        + "return result;};"
+                        + "var apply=function(){"
+                        + "if(!document.body){return;}"
+                        + "var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false);"
+                        + "var nodes=[];while(walker.nextNode()){nodes.push(walker.currentNode);}"
+                        + "nodes.forEach(function(node){if(!node||!node.nodeValue){return;}var updated=replaceText(node.nodeValue);"
+                        + "if(updated!==node.nodeValue){node.nodeValue=updated;}});"
+                        + "['placeholder','title','aria-label','value'].forEach(function(attr){"
+                        + "Array.prototype.slice.call(document.querySelectorAll('['+attr+']')).forEach(function(el){"
+                        + "var val=el.getAttribute(attr);if(!val){return;}var updated=replaceText(val);"
+                        + "if(updated!==val){el.setAttribute(attr,updated);}});"
+                        + "});"
+                        + "Array.prototype.slice.call(document.querySelectorAll('option,button')).forEach(function(el){"
+                        + "var text=el.textContent;if(!text){return;}var updated=replaceText(text);"
+                        + "if(updated!==text){el.textContent=updated;}"
+                        + "});"
+                        + "};"
+                        + "apply();"
+                        + "if(!window.__langObserver){"
+                        + "var observer=new MutationObserver(function(){apply();});"
+                        + "observer.observe(document.body,{childList:true,subtree:true,characterData:true});"
+                        + "window.__langObserver=observer;"
+                        + "}"
+                        + "}catch(err){console.error('apply language failed',err);}})();";
+        view.evaluateJavascript(script, null);
+    }
+    Control control = new Control();
+    private void startFileTransfer(File selectedFile) {
+        // 开启线程执行传输，防止阻塞 UI
+        java.util.concurrent.ExecutorService executor = java.util.concurrent.Executors.newSingleThreadExecutor();
+        executor.execute(() -> {
+            try {
+                control.FileTransfer(selectedFile, WebWhiteBoardActivity.this);
+            } finally {
+                executor.shutdown();
             }
+        });
+    }
+    public void showConfirmationDialog(File selectedFile) {
+        new AlertDialog.Builder(this)
+                .setMessage(getString(R.string.transmit_decide) + " " + selectedFile.getName())
+                .setPositiveButton(R.string.confirm, (dialog, which) -> startFileTransfer(selectedFile))
+                .setNegativeButton(R.string.cancel, (dialog, which) -> dialog.dismiss())
+                .setNeutralButton(R.string.share, (dialog, which) -> {
+                    startFileShare(selectedFile);
+                })
+                .show();
+    }
+
+    private void startFileShare(File selectedFile) {
+        Uri fileUri = androidx.core.content.FileProvider.getUriForFile(this,
+                getPackageName() + ".provider",
+                selectedFile);
+
+        Intent shareIntent = new Intent(Intent.ACTION_SEND);
+        shareIntent.setType("*/*");
+        shareIntent.putExtra(Intent.EXTRA_STREAM, fileUri);
+        shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+        try {
+            startActivity(Intent.createChooser(shareIntent, "分享文件"));
+        } catch (Exception e) {
+            Toast.makeText(this, R.string.No_available_apps_to_share_the_file, Toast.LENGTH_SHORT).show();
         }
     }
 }

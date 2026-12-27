@@ -1,3 +1,13 @@
-# 默认忽略的文件
+# 本机生成的索引、窗口及设备状态
+/caches/
+/libraries/
 /shelf/
 /workspace.xml
+/modules.xml
+/navEditor.xml
+/assetWizardSettings.xml
+/deploymentTargetSelector.xml
+/deviceManager.xml
+/misc.xml
+/tasks.xml
+/dataSources.local.xml

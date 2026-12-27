@@ -17,6 +17,7 @@ import java.io.File;
 import java.text.DecimalFormat;
 import java.util.List;
 
+
 public class GCodeFileAdapter extends BaseAdapter {
     private final List<File> files;
     private final Context context;
@@ -67,21 +68,21 @@ public class GCodeFileAdapter extends BaseAdapter {
 
         // 点击“×”删除
         tvX.setOnClickListener(v -> new AlertDialog.Builder(context)
-                .setTitle("确认删除")
-                .setMessage("确定要删除文件？\n" + file.getName())
-                .setPositiveButton("删除", (dlg, which) -> {
+                .setTitle(R.string.Confirm_deletion)
+                .setMessage( file.getName())
+                .setPositiveButton(R.string.Delete, (dlg, which) -> {
                     if (file.delete()) {
                         files.remove(position);
                         notifyDataSetChanged();
                         onDataChanged.run();
-                        Toast.makeText(context, "已删除：" + file.getName(),
+                        Toast.makeText(context, R.string.Deleted + file.getName(),
                                 Toast.LENGTH_SHORT).show();
                     } else {
-                        Toast.makeText(context, "删除失败：" + file.getName(),
+                        Toast.makeText(context, R.string.Delete_fail + file.getName(),
                                 Toast.LENGTH_SHORT).show();
                     }
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(R.string.cancel, null)
                 .show());
 
         return row;

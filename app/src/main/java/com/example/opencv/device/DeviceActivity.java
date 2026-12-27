@@ -20,7 +20,6 @@ import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -29,6 +28,7 @@ import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.opencv.BaseActivity;
 import com.example.opencv.Constant;
 import com.example.opencv.MainActivity;
 import com.example.opencv.R;
@@ -46,7 +46,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 
-public class DeviceActivity extends AppCompatActivity implements UdpReceiver.OnDeviceReceivedListener {
+public class DeviceActivity extends BaseActivity implements UdpReceiver.OnDeviceReceivedListener {
     ModbusTCPClient mtcp = ModbusTCPClient.getInstance();
     Control control = new Control();
     ApiClient apiClient = ApiClient.getInstance();
@@ -92,8 +92,8 @@ public class DeviceActivity extends AppCompatActivity implements UdpReceiver.OnD
             public void onDeviceClick(Device device) {
                 //弹出是否连接的选择框
                 AlertDialog.Builder DialogBuilder = new AlertDialog.Builder(DeviceActivity.this);
-                DialogBuilder.setMessage("是否选择连接: " + device.getDeviceId());
-                DialogBuilder.setPositiveButton("确定", new DialogInterface.OnClickListener() {
+                DialogBuilder.setMessage(R.string.Connect + device.getDeviceId());
+                DialogBuilder.setPositiveButton(R.string.confirm, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         Handler handler = new Handler(Looper.getMainLooper());
@@ -108,7 +108,7 @@ public class DeviceActivity extends AppCompatActivity implements UdpReceiver.OnD
                         }).start();
                     }
                 });
-                DialogBuilder.setNegativeButton("取消", new DialogInterface.OnClickListener() {
+                DialogBuilder.setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         dialog.dismiss();
@@ -140,15 +140,15 @@ public class DeviceActivity extends AppCompatActivity implements UdpReceiver.OnD
         return true;
     }
 
-    // 监听 Toolbar 按钮点击事件
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.User_image) {
-            Toast.makeText(this, "社区功能开发中", Toast.LENGTH_SHORT).show();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
-    }
+//    // 监听 Toolbar 按钮点击事件
+//    @Override
+//    public boolean onOptionsItemSelected(MenuItem item) {
+//        if (item.getItemId() == R.id.User_image) {
+//            Toast.makeText(this, getString(R.string.community_feature_in_progress), Toast.LENGTH_SHORT).show();
+//            return true;
+//        }
+//        return super.onOptionsItemSelected(item);
+//    }
 
     @Override
     public void onDeviceReceived(Device device) {
@@ -213,7 +213,7 @@ public class DeviceActivity extends AppCompatActivity implements UdpReceiver.OnD
 
     public void showHelpInfo(View view) {
         // 使用 Toast 显示帮助信息
-        Toast.makeText(this, "请尝试重启打印机", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, R.string.restarting_printer, Toast.LENGTH_SHORT).show();
     }
 
     public void OnClickDeviceInfo(View view) {
@@ -276,31 +276,5 @@ public class DeviceActivity extends AppCompatActivity implements UdpReceiver.OnD
 
         builder.setNegativeButton("取消", (dialog, which) -> dialog.dismiss());
         builder.show();
-    }
-
-    public void mainPage(View view) {
-        Animation scaleIn = AnimationUtils.loadAnimation(this, R.anim.anim_scale_in);
-        view.startAnimation(scaleIn);
-
-        Intent intent = new Intent(this, MainActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        startActivity(intent);
-        finish();
-    }
-
-    public void editImage(View view) {
-        Animation scaleIn = AnimationUtils.loadAnimation(this, R.anim.anim_scale_in);
-        view.startAnimation(scaleIn);
-
-        Intent intent = new Intent(this, WebWhiteBoardActivity.class);
-        startActivity(intent);
-    }
-
-    public void onClickSetting(View view) {
-        Animation scaleIn = AnimationUtils.loadAnimation(this, R.anim.anim_scale_in);
-        view.startAnimation(scaleIn);
-
-        Intent intent = new Intent(this, SettingActivity.class);
-        startActivity(intent);
     }
 }

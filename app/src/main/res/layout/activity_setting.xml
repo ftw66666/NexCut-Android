@@ -40,21 +40,21 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:id="@+id/etBigWidth"
-                    android:hint="大框宽度"
+                    android:hint="@string/hint_big_width"
                     android:inputType="number"
                     android:layout_weight="1"/>
                 <EditText
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:id="@+id/etBigHeight"
-                    android:hint="大框高度"
+                    android:hint="@string/hint_big_height"
                     android:inputType="number"
                     android:layout_weight="1"/>
                 <Button
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:id="@+id/btnSetBig"
-                    android:text="设置平台区域宽高"/>
+                    android:text="@string/btn_set_platform_size"/>
             </LinearLayout>
             <!-- 小框尺寸设置 -->
             <LinearLayout
@@ -66,21 +66,21 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:id="@+id/etSmallWidth"
-                    android:hint="小框宽度"
+                    android:hint="@string/hint_small_width"
                     android:inputType="number"
                     android:layout_weight="1"/>
                 <EditText
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:id="@+id/etSmallHeight"
-                    android:hint="小框高度"
+                    android:hint="@string/hint_small_height"
                     android:inputType="number"
                     android:layout_weight="1"/>
                 <Button
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:id="@+id/btnSetSmall"
-                    android:text="设置绘图区"/>
+                    android:text="@string/btn_set_small_area"/>
             </LinearLayout>
 
             <!-- 位置控制 -->
@@ -92,42 +92,42 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:id="@+id/etPosX"
-                    android:hint="X坐标"
+                    android:hint="@string/hint_pos_x"
                     android:inputType="numberDecimal"
                     android:layout_weight="1"/>
                 <EditText
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:id="@+id/etPosY"
-                    android:hint="Y坐标"
+                    android:hint="@string/hint_pos_y"
                     android:inputType="numberDecimal"
                     android:layout_weight="1"/>
                 <Button
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:id="@+id/btnSetPosition"
-                    android:text="设置停靠点"/>
+                    android:text="@string/btn_set_position"/>
             </LinearLayout>
 
             <TextView
                 android:id="@+id/tvSizeInfo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="大框：400x400"/>
+                android:text="@string/size_big_placeholder"/>
 
             <TextView
                 android:id="@+id/etSizeInfo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:visibility="gone"
-                android:text="小框：100x100"/>
+                android:text="@string/size_small_placeholder"/>
 
             <TextView
                 android:id="@+id/tvPosition"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:visibility="gone"
-                android:text="坐标显示"/>
+                android:text="@string/position_placeholder"/>
 
             <!-- 自定义View -->
 
@@ -142,7 +142,7 @@
                 android:layout_height="wrap_content"
                 android:id="@+id/saveConstants"
                 android:layout_gravity="center"
-                android:text="保存设定到本地"
+                android:text="@string/btn_save_to_local"
                 android:visibility="gone"/>
 
         </LinearLayout>
